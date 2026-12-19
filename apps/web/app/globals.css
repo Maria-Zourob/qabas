@@ -116,6 +116,17 @@ a {
   }
 }
 
+/* على الجوال: أماكن الصور تأخذ العرض كاملًا حتى داخل الأعمدة الموسّطة */
+@media (max-width: 900px) {
+  .page [data-photo-id],
+  .page [data-picture-slot],
+  .page div:has(> .portrait),
+  .page div:has(> .swap) {
+    align-self: stretch !important;
+    max-width: 100%;
+  }
+}
+
 /* الفوتر على الجوال: المحتوى في المنتصف */
 @media (max-width: 640px) {
   .site-footer {

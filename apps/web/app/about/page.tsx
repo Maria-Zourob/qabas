@@ -303,7 +303,7 @@ export default function AboutPage() {
               تعرّف على الفريق ←
             </Link>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "24px" }}>
+          <div className="members">
             <div
               className="member"
               style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "16px" }}
@@ -380,9 +380,9 @@ export default function AboutPage() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                 <span style={{ fontFamily: "'El Messiri', serif", fontSize: "20px", fontWeight: "600" }}>
-                 فرح طبل
+                  فرح طبل
                 </span>
-                <span style={{ fontSize: "16px", color: "#4F4562" }}>مسؤولة البحث والبيانات</span>
+                <span style={{ fontSize: "16px", color: "#4F4562" }}>البحث والبيانات</span>
               </div>
             </div>
             <div
@@ -407,7 +407,7 @@ export default function AboutPage() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                 <span style={{ fontFamily: "'El Messiri', serif", fontSize: "20px", fontWeight: "600" }}>
-                 سارة عياش 
+                  سارة عياش
                 </span>
                 <span style={{ fontSize: "16px", color: "#4F4562" }}>مسؤولة المادة التدريبية</span>
               </div>

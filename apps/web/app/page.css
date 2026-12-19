@@ -177,7 +177,35 @@
 @media (max-width: 900px) {
   .page-home .hero-grid {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    justify-items: stretch;
+  }
+  .page-home .hero-map {
+    max-width: 520px !important;
+    margin: 0 auto;
+  }
+  .page-home .gaza-map {
+    max-height: 62svh !important;
+  }
+}
+/* لمن نصمّم برامجنا: 4 بطاقات في صف، أو 2×2، أو بطاقة في كل صف */
+.page-home .aud {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+@media (max-width: 1100px) {
+  .page-home .aud {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  .page-home .aud {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-home .audcard {
+    min-height: 0;
+  }
+  /* من لقاءاتنا: الصورة الكبيرة أقصر على الجوال */
+  .page-home [data-photo-id="home-2"] {
+    height: 300px !important;
   }
 }
 
