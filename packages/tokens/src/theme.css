@@ -1,0 +1,20 @@
+/* Tailwind v4 — استوردي هذا الملف في apps/web/app/globals.css:
+   @import "tailwindcss";
+   @import "@qabas/tokens/theme.css";
+   يجب أن تبقى القيم مطابقة لـ index.ts */
+@theme {
+  --color-purple: #4B2E83;
+  --color-night: #2E1B52;
+  --color-flame: #F9B562;
+  --color-teal: #2DAA9E;
+  --color-cream: #FAF5ED;
+  --color-ink: #2A1E3A;
+  --color-ink-muted: #4F4562;
+
+  --font-heading: var(--font-el-messiri), serif;
+  --font-body: var(--font-tajawal), sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+}

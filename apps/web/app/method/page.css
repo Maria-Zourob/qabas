@@ -1,0 +1,201 @@
+/* مولّد من Method.dc.html — أنماط هذه الصفحة فقط */
+.page-method .navlinks {
+  display: flex;
+}
+.page-method .menubtn {
+  display: none;
+}
+@media (max-width: 900px) {
+  .page-method .navlinks {
+    display: none;
+  }
+  .page-method .menubtn {
+    display: flex;
+  }
+}
+.page-method .btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s;
+}
+.page-method .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.page-method .btn:active {
+  transform: scale(0.98);
+}
+.page-method .ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100%/0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-method .ulink:hover {
+  background-size: 100% 1px;
+}
+.page-method .rise {
+  opacity: 0;
+  animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-method .tongue {
+  fill: #e6dccf;
+  animation: tongue 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes tongue {
+  to {
+    fill: var(--c);
+  }
+}
+.page-method .lead {
+  fill: none;
+  stroke: #c9b8e0;
+  stroke-width: 1.5;
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: lead 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes lead {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.page-method .ldot {
+  fill: #4b2e83;
+  opacity: 0;
+  animation: fadein 0.4s ease-out forwards;
+}
+.page-method .tl {
+  opacity: 0;
+  animation: fadein 0.8s ease-out forwards;
+}
+@keyframes fadein {
+  to {
+    opacity: 1;
+  }
+}
+.page-method .tl1 {
+  font-family: "El Messiri", serif;
+  font-size: 28px;
+  font-weight: 600;
+  fill: #2a1e3a;
+}
+.page-method .tl2 {
+  font-family: "Tajawal", sans-serif;
+  font-size: 16px;
+  fill: #4f4562;
+}
+.page-method .mark {
+  background: linear-gradient(#f9b562, #f9b562) 100% 92%/0 0.26em no-repeat;
+  animation: hl 1s cubic-bezier(0.16, 1, 0.3, 1) 3.4s forwards;
+}
+@keyframes hl {
+  to {
+    background-size: 100% 0.26em;
+  }
+}
+.page-method .stage {
+  transition: background-color 0.3s;
+}
+.page-method .stage:hover {
+  background: #faf5ed !important;
+}
+.page-method .swap {
+  animation: swapin 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes swapin {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-method .pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+@media (max-width: 640px) {
+  .page-method .stage {
+    text-align: center !important;
+    flex-direction: column;
+    align-items: center !important;
+  }
+  .page-method .pair {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-method section ol li {
+    flex-direction: column;
+    align-items: center !important;
+  }
+  .page-method section,
+  .page-method footer {
+    text-align: center;
+  }
+  .page-method section div[style*="flex-direction:column"],
+  .page-method footer div[style*="flex-direction:column"] {
+    align-items: center !important;
+  }
+  .page-method section div[style*="flex-wrap:wrap"],
+  .page-method footer div[style*="flex-wrap:wrap"] {
+    justify-content: center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-method .swap {
+    animation: none;
+  }
+  .page-method .rise,
+  .page-method .tongue,
+  .page-method .lead,
+  .page-method .ldot,
+  .page-method .tl,
+  .page-method .mark {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  .page-method .tongue {
+    fill: var(--c);
+  }
+  .page-method .mark {
+    background-size: 100% 0.26em;
+  }
+  .page-method .btn,
+  .page-method .btn:hover {
+    transform: none;
+  }
+}
+
+/* من الاختيار إلى القيادة: مسافة بين المراحل حتى يبقى العمود الأيمن (العنوان والصورة) ثابتًا أثناء النزول */
+@media (min-width: 900px) {
+  .page-method #stages li[data-stage] {
+    min-height: 30vh;
+    display: flex;
+    align-items: center;
+  }
+  .page-method #stages li[data-stage]:last-child {
+    min-height: 42vh;
+  }
+  .page-method #stages .stage {
+    opacity: 0.45;
+    transition:
+      opacity 0.45s ease,
+      background-color 0.45s ease;
+  }
+  .page-method #stages .stage[aria-pressed="true"] {
+    opacity: 1;
+  }
+}

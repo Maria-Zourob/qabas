@@ -1,0 +1,120 @@
+/* مولّد من Contact.dc.html — أنماط هذه الصفحة فقط */
+.page-contact .navlinks {
+  display: flex;
+}
+.page-contact .menubtn {
+  display: none;
+}
+@media (max-width: 900px) {
+  .page-contact .navlinks {
+    display: none;
+  }
+  .page-contact .menubtn {
+    display: flex;
+  }
+}
+.page-contact .btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s;
+}
+.page-contact .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.page-contact .btn:active {
+  transform: scale(0.98);
+}
+.page-contact .ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100%/0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-contact .ulink:hover {
+  background-size: 100% 1px;
+}
+.page-contact .rise {
+  opacity: 0;
+  animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-contact input:focus,
+.page-contact select:focus,
+.page-contact textarea:focus {
+  outline: 2px solid #f9b562;
+  outline-offset: 1px;
+  border-color: #4b2e83;
+}
+.page-contact .way {
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s;
+}
+.page-contact .way:hover {
+  transform: translateY(-2px);
+  border-color: #c9b8e0;
+}
+.page-contact .pill {
+  position: relative;
+  transition: border-color 0.2s;
+}
+.page-contact .pill:hover {
+  border-color: #4b2e83;
+}
+.page-contact .pill:focus-within {
+  outline: 2px solid #f9b562;
+  outline-offset: 2px;
+}
+.page-contact .pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+@media (max-width: 640px) {
+  .page-contact .two {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-contact form {
+    padding: 24px !important;
+  }
+  .page-contact .pair {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-contact section ol li {
+    flex-direction: column;
+    align-items: center !important;
+  }
+  .page-contact section,
+  .page-contact footer {
+    text-align: center;
+  }
+  .page-contact section div[style*="flex-direction:column"],
+  .page-contact footer div[style*="flex-direction:column"] {
+    align-items: center !important;
+  }
+  .page-contact section div[style*="flex-wrap:wrap"],
+  .page-contact footer div[style*="flex-wrap:wrap"] {
+    justify-content: center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-contact .rise,
+  .page-contact .pf {
+    animation: none;
+    opacity: 1;
+    filter: none;
+  }
+  .page-contact .btn,
+  .page-contact .btn:hover {
+    transform: none;
+  }
+}

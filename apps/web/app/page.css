@@ -1,0 +1,437 @@
+/* مولّد من Main.dc.html — أنماط هذه الصفحة فقط */
+.page-home .navlinks {
+  display: flex;
+}
+.page-home .menubtn {
+  display: none;
+}
+@media (max-width: 900px) {
+  .page-home .jrow {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 48px 24px !important;
+  }
+  .page-home .jline {
+    display: none;
+  }
+  .page-home .navlinks {
+    display: none;
+  }
+  .page-home .menubtn {
+    display: flex;
+  }
+}
+.page-home .pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+.page-home .btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+.page-home .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.page-home .btn:active {
+  transform: scale(0.98);
+}
+.page-home .ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100%/0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-home .ulink:hover {
+  background-size: 100% 1px;
+}
+.page-home .draw {
+  animation: draw 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.page-home .rise {
+  opacity: 0;
+  animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-home .lbl {
+  font-family: "Tajawal", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  fill: #2a1e3a;
+  stroke: #faf5ed;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  opacity: 0;
+  animation: fadein 0.8s ease-out forwards;
+}
+.page-home .sea {
+  font-family: "Tajawal", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  fill: #b3a6c9;
+}
+@keyframes fadein {
+  to {
+    opacity: 1;
+  }
+}
+.page-home .glowword {
+  background: linear-gradient(#f9b562, #f9b562) 100% 92%/0 0.26em no-repeat;
+  animation: hl 1s cubic-bezier(0.16, 1, 0.3, 1) 3.2s forwards;
+}
+@keyframes hl {
+  to {
+    background-size: 100% 0.26em;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.page-home .row {
+  transition: background-color 0.3s;
+}
+.page-home .row:hover {
+  background: #ffffff;
+}
+.page-home .rowarrow {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.3s;
+}
+.page-home .row:hover .rowarrow {
+  transform: translateX(-8px);
+  color: #c77a1e;
+}
+@media (max-width: 640px) {
+  .page-home .jrow {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 40px !important;
+  }
+  .page-home .jline {
+    display: none;
+  }
+  .page-home .jrow > div > div:first-child {
+    justify-content: center;
+  }
+  .page-home .vrule {
+    display: none;
+  }
+  .page-home section,
+  .page-home footer {
+    text-align: center;
+  }
+  .page-home section div[style*="flex-direction:column"],
+  .page-home footer div[style*="flex-direction:column"] {
+    align-items: center !important;
+  }
+  .page-home section div[style*="flex-wrap:wrap"],
+  .page-home footer div[style*="flex-wrap:wrap"],
+  .page-home .row {
+    justify-content: center !important;
+  }
+  .page-home #top > div {
+    justify-content: center;
+  }
+  .page-home #top h1 span {
+    display: block;
+  }
+  .page-home .row > span {
+    flex-basis: 100% !important;
+    text-align: center;
+  }
+  .page-home .rowarrow {
+    justify-content: center;
+  }
+}
+/* ---------- الهيرو: عمودان متساويان والمحتوى في المنتصف ---------- */
+.page-home .hero-grid {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px 64px;
+}
+@media (max-width: 900px) {
+  .page-home .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}
+
+/* ---------- لمن نصمّم برامجنا ---------- */
+.page-home .audcard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 300px;
+  padding: 28px;
+  border-radius: 24px;
+  background: #faf5ed;
+  border: 1px solid #ede5da;
+  color: #2a1e3a;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s,
+    box-shadow 0.45s;
+}
+.page-home .audflame {
+  width: 34px;
+  height: 47px;
+  display: block;
+  filter: grayscale(1);
+  opacity: 0.35;
+  transform-origin: 50% 100%;
+  transition:
+    filter 0.5s,
+    opacity 0.5s,
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.page-home .audtag {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #6a5a8c;
+  border: 1px solid #ede5da;
+  white-space: nowrap;
+}
+.page-home .audtitle {
+  font-family: "El Messiri", serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.page-home .audtext {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #4f4562;
+}
+.page-home .audmore {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #6a5a8c;
+}
+.page-home .audmore svg {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-home .audcard:hover {
+  transform: translateY(-4px);
+  border-color: #f9b562;
+  box-shadow: 0 22px 40px -28px rgba(75, 46, 131, 0.45);
+}
+.page-home .audcard:hover .audflame {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.08);
+}
+.page-home .audcard:hover .audmore svg {
+  transform: translateX(-6px);
+}
+/* البرنامج المفعّل: شعلة مضيئة على بنفسجي الهوية */
+.page-home .audcard.is-live {
+  background: #4b2e83;
+  border-color: #4b2e83;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+.page-home .audcard.is-live::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  top: -90px;
+  right: -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 181, 98, 0.35), rgba(249, 181, 98, 0) 70%);
+  pointer-events: none;
+}
+.page-home .audcard.is-live .audflame {
+  filter: drop-shadow(0 0 10px rgba(249, 181, 98, 0.7));
+  opacity: 1;
+}
+.page-home .audcard.is-live .audtag {
+  background: #f9b562;
+  border-color: #f9b562;
+  color: #22133f;
+}
+.page-home .audcard.is-live .audtext {
+  color: #e4dcf2;
+}
+.page-home .audcard.is-live .audmore {
+  color: #f9b562;
+}
+.page-home .audcard.is-live:hover {
+  border-color: #f9b562;
+}
+
+/* ---------- خريطة الهيرو ---------- */
+.page-home .coast {
+  fill: none;
+  stroke: #c9b8e0;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+.page-home .dots circle {
+  fill: #e6dcef;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dotlit 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes dotlit {
+  0% { fill: #e6dcef; transform: scale(0.7); }
+  28% { fill: #ffd27a; transform: scale(2.1); }
+  55% { fill: #f9b562; transform: scale(1.3); }
+  100% { fill: var(--c); opacity: var(--o); transform: scale(1); }
+}
+.page-home .halo {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  pointer-events: none;
+}
+@keyframes halo {
+  0% { opacity: 0; transform: scale(0.1); }
+  22% { opacity: 1; transform: scale(0.7); }
+  100% { opacity: 0.55; transform: scale(1); }
+}
+.page-home .trail {
+  fill: none;
+  stroke: #f9b562;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.9;
+  animation-name: trail;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-fill-mode: both;
+}
+@keyframes trail {
+  0% { stroke-dashoffset: 1; opacity: 0.9; }
+  60% { stroke-dashoffset: 0; opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0.28; }
+}
+.page-home .ember {
+  filter: drop-shadow(0 0 6px rgba(255, 210, 122, 0.95));
+}
+.page-home .spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: flameup 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  filter: drop-shadow(0 0 10px rgba(249, 181, 98, 0.95)) drop-shadow(0 2px 4px rgba(249, 181, 98, 0.6));
+}
+@keyframes flameup {
+  0% { opacity: 0; transform: scale(0.1); }
+  55% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.page-home .ring {
+  fill: none;
+  stroke: #f9b562;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 1.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.page-home .ring2 { stroke-width: 1.2; }
+@keyframes ring {
+  0% { opacity: 0.95; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(3); }
+}
+
+/* ---------- كيف تنتقل الشعلة: الخط يمتدّ مع التمرير، وكل محطة تضيء عند وصوله (components/reveal.tsx) ---------- */
+.page-home .jfill {
+  transform-origin: 100% 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform 0.15s linear;
+}
+.page-home .jnum {
+  font-family: "El Messiri", serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+  color: #b3a6c9;
+  transition: color 0.5s ease;
+}
+.page-home .jdot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-bottom: -9px;
+  border-radius: 50%;
+  background: #f1eadf;
+  box-shadow: inset 0 0 0 2px #c9b8e0;
+  transition:
+    background-color 0.45s ease,
+    box-shadow 0.45s ease,
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.page-home [data-step].lit .jdot {
+  background: #f9b562;
+  box-shadow:
+    0 0 0 6px rgba(249, 181, 98, 0.22),
+    0 0 18px #f9b562;
+  transform: scale(1.12);
+}
+.page-home [data-step].lit .jnum {
+  color: #b86e12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-home .draw,
+  .page-home .rise,
+  .page-home .coast,
+  .page-home .spark,
+  .page-home .lbl,
+  .page-home .glowword,
+  .page-home .halo,
+  .page-home .trail {
+    animation: none !important;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  .page-home .halo { opacity: 0.55; }
+  .page-home .trail { opacity: 0.28; }
+  .page-home .dots circle { animation: none !important; fill: var(--c); opacity: var(--o); }
+  .page-home .ring,
+  .page-home .ember { display: none; }
+  .page-home .glowword { background-size: 100% 0.26em; }
+  .page-home .jfill,
+  .page-home .jdot { transition: none; }
+  .page-home .btn,
+  .page-home .btn:hover { transform: none; }
+}

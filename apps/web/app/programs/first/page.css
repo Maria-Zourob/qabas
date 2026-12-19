@@ -1,0 +1,87 @@
+/* مولّد من Program1.dc.html — أنماط هذه الصفحة فقط */
+.page-program1 .navlinks {
+  display: flex;
+}
+.page-program1 .menubtn {
+  display: none;
+}
+@media (max-width: 900px) {
+  .page-program1 .navlinks {
+    display: none;
+  }
+  .page-program1 .menubtn {
+    display: flex;
+  }
+}
+.page-program1 .btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s;
+}
+.page-program1 .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.page-program1 .btn:active {
+  transform: scale(0.98);
+}
+.page-program1 .ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100%/0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-program1 .ulink:hover {
+  background-size: 100% 1px;
+}
+.page-program1 .rise {
+  opacity: 0;
+  animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-program1 .pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+@media (max-width: 640px) {
+  .page-program1 .pair {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-program1 section ol li {
+    flex-direction: column;
+    align-items: center !important;
+  }
+  .page-program1 section,
+  .page-program1 footer {
+    text-align: center;
+  }
+  .page-program1 section div[style*="flex-direction:column"],
+  .page-program1 footer div[style*="flex-direction:column"] {
+    align-items: center !important;
+  }
+  .page-program1 section div[style*="flex-wrap:wrap"],
+  .page-program1 footer div[style*="flex-wrap:wrap"] {
+    justify-content: center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-program1 .rise,
+  .page-program1 .pf {
+    animation: none;
+    opacity: 1;
+    filter: none;
+  }
+  .page-program1 .btn,
+  .page-program1 .btn:hover {
+    transform: none;
+  }
+}

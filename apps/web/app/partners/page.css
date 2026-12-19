@@ -1,0 +1,90 @@
+/* مولّد من Partners.dc.html — أنماط هذه الصفحة فقط */
+.page-partners .navlinks {
+  display: flex;
+}
+.page-partners .menubtn {
+  display: none;
+}
+@media (max-width: 900px) {
+  .page-partners .navlinks {
+    display: none;
+  }
+  .page-partners .menubtn {
+    display: flex;
+  }
+}
+.page-partners .btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s;
+}
+.page-partners .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.page-partners .btn:active {
+  transform: scale(0.98);
+}
+.page-partners .ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100%/0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-partners .ulink:hover {
+  background-size: 100% 1px;
+}
+.page-partners .rise {
+  opacity: 0;
+  animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-partners .pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+@media (max-width: 640px) {
+  .page-partners .logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .page-partners .pair {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-partners section ol li {
+    flex-direction: column;
+    align-items: center !important;
+  }
+  .page-partners section,
+  .page-partners footer {
+    text-align: center;
+  }
+  .page-partners section div[style*="flex-direction:column"],
+  .page-partners footer div[style*="flex-direction:column"] {
+    align-items: center !important;
+  }
+  .page-partners section div[style*="flex-wrap:wrap"],
+  .page-partners footer div[style*="flex-wrap:wrap"] {
+    justify-content: center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-partners .rise,
+  .page-partners .pf {
+    animation: none;
+    opacity: 1;
+    filter: none;
+  }
+  .page-partners .btn,
+  .page-partners .btn:hover {
+    transform: none;
+  }
+}

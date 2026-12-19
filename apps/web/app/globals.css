@@ -1,0 +1,180 @@
+/* Tailwind بدون preflight حتى لا يغيّر شكل التصميم الأصلي.
+   الأدوات (utilities) متاحة للصفحات الجديدة مثل لوحة الإدارة. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@qabas/tokens/theme.css";
+
+/* ---- أساسيات مشتركة لكل الصفحات (من التصميم) ---- */
+html {
+  scroll-behavior: smooth;
+}
+/* حتى لا يختفي عنوان القسم تحت الهيدر الثابت عند الانتقال لرابط # */
+section[id] {
+  scroll-margin-top: 84px;
+}
+body {
+  margin: 0;
+  background: #faf5ed;
+  font-family: "Tajawal", sans-serif;
+  color: #2a1e3a;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #f9b562;
+  color: #22133f;
+}
+a {
+  color: #f9b562;
+  text-decoration: none;
+  text-underline-offset: 6px;
+}
+:focus-visible {
+  outline: 2px solid #f9b562;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* عناصر الهيدر والفوتر المشتركة */
+.navlinks {
+  display: flex;
+}
+.menubtn {
+  display: none;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .navlinks {
+    display: none;
+  }
+  .menubtn {
+    display: flex;
+  }
+}
+.pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+.btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ulink:hover {
+  background-size: 100% 1px;
+}
+
+/* عناصر الهيدر تظهر واحدًا وراء الآخر عند فتح الصفحة
+   (translate منفصلة عن transform حتى لا تتعارض مع حركة الأزرار عند المرور) */
+.hin {
+  opacity: 0;
+  animation: hin 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes hin {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* القائمة على الجوال */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #faf5ed;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 40px;
+  animation: menuin 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes menuin {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* الفوتر على الجوال: المحتوى في المنتصف */
+@media (max-width: 640px) {
+  .site-footer {
+    text-align: center;
+  }
+  .site-footer .fcol {
+    align-items: center !important;
+  }
+  .site-footer .fwrap {
+    justify-content: center !important;
+  }
+}
+
+/* عنوان القسم (يمين) يبقى ثابتًا أثناء تمرير المحتوى (يسار) — على الشاشات العريضة فقط */
+@media (min-width: 900px) {
+  .stick {
+    position: sticky;
+    top: 112px;
+    align-self: flex-start;
+  }
+}
+
+/* الظهور التدريجي (components/reveal.tsx): القسم يظهر بهدوء، ثم عناصره واحدًا وراء الآخر */
+.rv-sec {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rv-sec.rv-in {
+  opacity: 1;
+  transform: none;
+}
+.rv {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(4px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.9s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.rv.rv-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover {
+    transform: none;
+  }
+}

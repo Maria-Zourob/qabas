@@ -1,0 +1,99 @@
+/* مولّد من Team.dc.html — أنماط هذه الصفحة فقط */
+.page-team .navlinks {
+  display: flex;
+}
+.page-team .menubtn {
+  display: none;
+}
+@media (max-width: 900px) {
+  .page-team .crew {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .page-team .navlinks {
+    display: none;
+  }
+  .page-team .menubtn {
+    display: flex;
+  }
+}
+.page-team .btn {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s;
+}
+.page-team .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(34, 19, 63, 0.55);
+}
+.page-team .btn:active {
+  transform: scale(0.98);
+}
+.page-team .ulink {
+  background: linear-gradient(currentColor, currentColor) 100% 100%/0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-team .ulink:hover {
+  background-size: 100% 1px;
+}
+.page-team .rise {
+  opacity: 0;
+  animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-team .portrait {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-team .member:hover .portrait {
+  transform: scale(1.03);
+}
+.page-team .pattern {
+  background-image: url(/brand/pattern.svg);
+  background-size: 96px 82px;
+}
+@media (max-width: 640px) {
+  .page-team .vrule {
+    display: none;
+  }
+  .page-team .pair {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page-team section ol li {
+    flex-direction: column;
+    align-items: center !important;
+  }
+  .page-team section,
+  .page-team footer {
+    text-align: center;
+  }
+  .page-team section div[style*="flex-direction:column"],
+  .page-team footer div[style*="flex-direction:column"] {
+    align-items: center !important;
+  }
+  .page-team section div[style*="flex-wrap:wrap"],
+  .page-team footer div[style*="flex-wrap:wrap"] {
+    justify-content: center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-team .rise,
+  .page-team .pf {
+    animation: none;
+    opacity: 1;
+    filter: none;
+  }
+  .page-team .btn,
+  .page-team .btn:hover {
+    transform: none;
+  }
+}
