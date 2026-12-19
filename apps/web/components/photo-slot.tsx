@@ -4,8 +4,10 @@ import { PHOTOS } from "@/content/photos";
 /**
  * مكان صورة من التصميم.
  * الصورة نفسها تُحدَّد في content/photos.ts حسب id — لا داخل الصفحة.
- * - بدون src: يظهر المربع بلون الهوية ووصف الصورة المطلوبة.
- * - مع src: تظهر الصورة الحقيقية بنفس المقاس والزوايا.
+ *
+ * المقاس دائمًا يأتي من التصميم (style) لا من الصورة:
+ * الإطار له نفس مقاس المربع البنفسجي بالضبط، والصورة تملؤه وتُقصّ من الأطراف (object-fit: cover)،
+ * فأي صورة بأي مقاس أو اتجاه تظهر بنفس الشكل دون أن تخرّب الصفحة.
  */
 export function PhotoSlot({
   id,
@@ -13,24 +15,52 @@ export function PhotoSlot({
   src,
   style,
   className,
+  focus = "center",
 }: {
   id?: string;
   label: string;
   src?: string;
   style?: CSSProperties;
   className?: string;
+  /** أي جزء من الصورة يبقى ظاهرًا عند القص، مثل "top" لصور الأشخاص */
+  focus?: string;
 }) {
   const file = src || (id ? PHOTOS[id]?.src : "");
+  const alt = label.replace(/^صورة:?\s*/, "");
+  // الشعارات لا تُقصّ: تظهر كاملة داخل الإطار
+  const isLogo = label.includes("شعار");
+  const entry = (id ? PHOTOS[id] : undefined) as { focus?: string } | undefined;
+
   if (file) {
     return (
-      <img
-        src={file}
-        alt={label.replace(/^صورة:?\s*/, "")}
+      <div
         className={className}
-        loading="lazy"
-        decoding="async"
-        style={{ ...style, objectFit: "cover", display: "block" }}
-      />
+        data-photo-id={id}
+        style={{
+          ...style,
+          position: style?.position === "absolute" ? "absolute" : "relative",
+          overflow: "hidden",
+          minWidth: 0,
+          padding: 0,
+          color: "transparent",
+        }}
+      >
+        <img
+          src={file}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          style={{
+            position: "absolute",
+            inset: isLogo ? "14%" : 0,
+            width: isLogo ? "72%" : "100%",
+            height: isLogo ? "72%" : "100%",
+            objectFit: isLogo ? "contain" : "cover",
+            objectPosition: entry?.focus ?? focus,
+            display: "block",
+          }}
+        />
+      </div>
     );
   }
   return (

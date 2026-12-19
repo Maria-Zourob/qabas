@@ -209,9 +209,9 @@ export default function TeamPage() {
                 <span
                   style={{ fontFamily: "'El Messiri', serif", fontSize: "19px", fontWeight: "600", color: "#2A1E3A" }}
                 >
-                  فرح [اسم العائلة]
+                 فرح طبل
                 </span>
-                <span style={{ fontSize: "16px", color: "#4F4562" }}>[الدور في الفريق]</span>
+                <span style={{ fontSize: "16px", color: "#4F4562" }}>مسؤولة البحث والبيانات</span>
               </div>
             </div>
             <div className="member" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -235,9 +235,9 @@ export default function TeamPage() {
                 <span
                   style={{ fontFamily: "'El Messiri', serif", fontSize: "19px", fontWeight: "600", color: "#2A1E3A" }}
                 >
-                  سارة [اسم العائلة]
+                 سارة عياش
                 </span>
-                <span style={{ fontSize: "16px", color: "#4F4562" }}>[الدور في الفريق]</span>
+                <span style={{ fontSize: "16px", color: "#4F4562" }}>مسؤولة المادة التدريبية</span>
               </div>
             </div>
           </div>
