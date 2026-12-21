@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPortfolio } from "@/lib/platform/data";
-import { PrintButton } from "./print-button";
+import { FlipBook } from "./flip-book";
 import "./book.css";
+import "./flip-book.css";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -20,13 +20,12 @@ export default async function PortfolioPage({ params }: Props) {
   if (!p) notFound();
 
   return (
-    <div className="book-wrap" dir="rtl">
-      <div className="book-bar no-print">
-        <Link href="/student" className="pf-btn sm ghost">
-          → رجوع
-        </Link>
-        <PrintButton />
-      </div>
+    <>
+      {/* على الشاشة: كتاب يتقلّب */}
+      <FlipBook p={p} />
+
+      {/* للطباعة / PDF فقط: نفس المحتوى صفحات A4 مرتبة */}
+    <div className="book-wrap print-only" dir="rtl">
 
       <article className="book">
         {/* الغلاف */}
@@ -111,5 +110,6 @@ export default async function PortfolioPage({ params }: Props) {
         </section>
       </article>
     </div>
+    </>
   );
 }

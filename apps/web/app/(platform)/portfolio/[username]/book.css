@@ -121,3 +121,12 @@
     print-color-adjust: exact;
   }
 }
+
+@media print {
+  .book-page:last-child { page-break-after: auto; break-after: auto; }
+}
+
+/* هذه النسخة للطباعة فقط؛ على الشاشة يظهر الكتاب المتقلّب (flip-book.css) */
+@media screen {
+  .print-only { display: none !important; }
+}

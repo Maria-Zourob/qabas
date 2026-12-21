@@ -1,0 +1,688 @@
+/* ملف الإنجاز ككتاب يتقلّب — كل شيء تحت .fb-root (الطباعة لها book.css) */
+.fb-root {
+  --paper: #fffdf8;
+  --ink: #241a35;
+  --purple: #4b2e83;
+  --flame: #f9b562;
+  --ember: #c9741d;
+  --mute: #7a6d92;
+  --ph: min(76vh, 720px);
+  --pw: min(calc(var(--ph) * 0.72), 44vw);
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 72px 16px 118px;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 42%, #f6efe3 0%, #eadfcd 70%, #e2d4bf 100%);
+  color: var(--ink);
+  font-family: "Tajawal", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fb-root *,
+.fb-root *::before,
+.fb-root *::after {
+  box-sizing: border-box;
+}
+.fb-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 90vmin;
+  height: 70vmin;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(249, 181, 98, 0.32), rgba(249, 181, 98, 0));
+  pointer-events: none;
+  animation: fbGlow 6s ease-in-out infinite;
+}
+@keyframes fbGlow {
+  50% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+/* ---------- الشريط العلوي والسفلي ---------- */
+.fb-top {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 20;
+}
+.fb-link {
+  color: var(--mute);
+  font-size: 15px;
+  text-decoration: none;
+  padding: 8px 4px;
+}
+.fb-link:hover {
+  color: var(--purple);
+}
+.fb-pdf {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: var(--flame);
+  color: #1e1138;
+  font: 700 14px "Tajawal", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -10px rgba(201, 116, 29, 0.8);
+}
+.fb-nav {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 20;
+  color: var(--mute);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.fb-nav button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(75, 46, 131, 0.25);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--purple);
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.25s;
+}
+.fb-nav button:hover:not(:disabled) {
+  background: #fff;
+  transform: scale(1.06);
+}
+.fb-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.fb-hint {
+  position: absolute;
+  bottom: 74px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--mute);
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.fb-hint[data-show="true"] {
+  opacity: 1;
+  animation: fbPulse 2.6s ease-in-out 1.2s infinite;
+}
+@keyframes fbPulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ---------- الكتاب المفتوح (شاشات عريضة) ---------- */
+.fb-stage {
+  perspective: 2600px;
+  position: relative;
+  z-index: 2;
+}
+.fb-book {
+  position: relative;
+  width: calc(var(--pw) * 2);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.25, 1);
+  animation: fbArrive 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* مغلق: نرى النصف الأيسر فقط (الغلاف) في منتصف الشاشة، مائلًا قليلًا */
+.fb-book[data-closed="true"] {
+  transform: translateX(calc(var(--pw) / 2)) rotateY(-14deg) rotateX(4deg);
+}
+@keyframes fbArrive {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+    scale: 0.94;
+  }
+}
+.fb-board {
+  position: absolute;
+  inset: -12px -16px -14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #5a3a96, #3f2570);
+  box-shadow:
+    0 50px 70px -30px rgba(36, 26, 53, 0.55),
+    0 8px 20px rgba(36, 26, 53, 0.2);
+  transform: translateZ(-6px);
+  transition: opacity 0.5s ease 0.5s;
+}
+.fb-book[data-closed="true"] .fb-board,
+.fb-book[data-closed="true"] .fb-base.fb-right {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.fb-base,
+.fb-leaf {
+  position: absolute;
+  top: 0;
+  width: var(--pw);
+  height: 100%;
+}
+.fb-base.fb-left {
+  left: 0;
+  transform: translateZ(-2px);
+}
+.fb-base.fb-right {
+  left: 50%;
+  transform: translateZ(-2px);
+  transition: opacity 0.5s ease 0.5s;
+}
+.fb-leaf {
+  left: 0;
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.fb-leaf .fb-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  cursor: pointer;
+}
+.fb-leaf .fb-backside {
+  transform: rotateY(180deg);
+}
+.fb-base .fb-face {
+  cursor: pointer;
+}
+
+/* ---------- الصفحة ---------- */
+.fb-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: var(--paper);
+}
+/* الصفحة اليسرى: الكعب على يمينها */
+.fb-front,
+.fb-base.fb-left .fb-face {
+  border-radius: 8px 2px 2px 8px;
+  background: linear-gradient(90deg, #f6efe2 0, var(--paper) 5%, var(--paper) 93%, #e9dfcd 100%);
+}
+/* الصفحة اليمنى: الكعب على يسارها */
+.fb-backside,
+.fb-endpaper {
+  border-radius: 2px 8px 8px 2px;
+  background: linear-gradient(270deg, #f6efe2 0, var(--paper) 5%, var(--paper) 93%, #e9dfcd 100%);
+}
+.fb-endpaper {
+  background: #3f2570;
+}
+
+.fb-pc {
+  position: absolute;
+  inset: 0;
+  padding: 9cqh 10cqw 10cqh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fb-front .fb-pc {
+  padding-right: 12cqw;
+}
+.fb-backside .fb-pc {
+  padding-left: 12cqw;
+}
+.fb-pc.fb-center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.fb-kicker {
+  margin: 0;
+  font-size: 3.4cqw;
+  font-weight: 700;
+  color: var(--ember);
+}
+.fb-h {
+  margin: 2.5cqh 0 0;
+  font-family: "El Messiri", serif;
+  font-weight: 600;
+  font-size: 9.5cqw;
+  line-height: 1.25;
+  color: var(--purple);
+}
+.fb-rule {
+  width: 18cqw;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--flame);
+  margin: 3.5cqh 0;
+}
+.fb-center .fb-rule {
+  margin-inline: auto;
+}
+.fb-text {
+  margin: 0;
+  font-size: 4.3cqw;
+  line-height: 1.95;
+  color: #4f4562;
+}
+.fb-small {
+  margin: 0;
+  font-size: 3.6cqw;
+  line-height: 1.8;
+  color: var(--mute);
+}
+.fb-muted {
+  color: var(--mute);
+  font-size: 3.2cqw;
+}
+.fb-folio {
+  position: absolute;
+  bottom: 4.5cqh;
+  font-size: 3.4cqw;
+  color: #b0a4c4;
+}
+.fb-front .fb-folio,
+.fb-base .fb-folio {
+  left: 10cqw;
+}
+.fb-backside .fb-folio {
+  right: 10cqw;
+}
+.fb-single .fb-folio {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* صاحب الكتاب */
+.fb-portrait {
+  position: relative;
+  width: 40cqw;
+  margin: 3cqh 0 2cqh;
+}
+.fb-portrait-photo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px 10px 10px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #6a4aa8, #4b2e83);
+  color: #fff;
+  box-shadow: 0 3cqw 5cqw -3cqw rgba(36, 26, 53, 0.5);
+}
+.fb-portrait-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fb-portrait-photo b {
+  font-family: "El Messiri", serif;
+  font-size: 13cqw;
+  font-weight: 600;
+}
+.fb-portrait-line {
+  position: absolute;
+  inset: -2.2cqw -2.2cqw 2.2cqw;
+  border: 1.5px solid var(--flame);
+  border-radius: 999px 999px 10px 10px;
+  transform: translate(-1.6cqw, 1.6cqw);
+  pointer-events: none;
+}
+.fb-name {
+  margin: 2cqh 0 0;
+  font-family: "El Messiri", serif;
+  font-weight: 600;
+  font-size: 8cqw;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* الفهرس */
+.fb-toc {
+  margin-top: 4cqh;
+  display: flex;
+  flex-direction: column;
+}
+.fb-toc button {
+  display: flex;
+  align-items: baseline;
+  gap: 2.4cqw;
+  width: 100%;
+  padding: 2cqh 0;
+  border: 0;
+  border-top: 1px solid rgba(75, 46, 131, 0.14);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.fb-toc .n {
+  color: var(--ember);
+  font-weight: 700;
+  font-size: 3.6cqw;
+  width: 5cqw;
+}
+.fb-toc .t {
+  font-family: "El Messiri", serif;
+  font-size: 4.8cqw;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.3s;
+}
+.fb-toc button:hover .t {
+  color: var(--purple);
+  transform: translateX(-6px);
+}
+.fb-toc i {
+  flex: 1;
+  border-bottom: 1px dotted rgba(75, 46, 131, 0.3);
+}
+.fb-toc .pg {
+  font-size: 3.2cqw;
+  color: var(--mute);
+}
+
+/* صفحة الأسبوع */
+.fb-plate {
+  position: relative;
+  margin: 5cqh 0 0;
+  flex: 1;
+  min-height: 0;
+  max-height: 60cqh;
+  border: 2.2cqw solid #fff;
+  border-radius: 6px;
+  background: #f1eafa;
+  box-shadow: 0 3cqw 5cqw -3cqw rgba(36, 26, 53, 0.4);
+  transform: rotate(1.4deg);
+}
+.fb-plate > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fb-plate-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(249, 181, 98, 0.35), transparent 55%),
+    repeating-linear-gradient(135deg, #f4eefb 0 10px, #efe7f8 10px 20px);
+}
+.fb-plate-empty img {
+  width: 12cqw;
+  height: auto;
+  animation: fbFlick 2.6s ease-in-out infinite;
+}
+@keyframes fbFlick {
+  50% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+}
+.fb-plate figcaption {
+  position: absolute;
+  right: -2.2cqw;
+  bottom: -5cqw;
+  padding: 1.4cqw 3cqw;
+  background: var(--purple);
+  color: #fff;
+  font-size: 3cqw;
+  font-weight: 700;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.fb-quote {
+  margin: 4cqh 0 0;
+  padding: 3.4cqw 4cqw;
+  border-radius: 10px;
+  background: #fff5e6;
+  border-inline-start: 3px solid var(--flame);
+  font-size: 3.9cqw;
+  line-height: 1.9;
+  color: #4f4562;
+}
+.fb-quote span {
+  display: block;
+  margin-bottom: 0.6cqh;
+  font-size: 3cqw;
+  font-weight: 700;
+  color: var(--ember);
+}
+.fb-week-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3cqw;
+}
+.fb-week-foot a {
+  color: #1e7f75;
+  font-weight: 700;
+  font-size: 3.8cqw;
+  text-decoration: none;
+}
+.fb-end-flame {
+  width: 11cqw;
+  height: auto;
+}
+.fb-end {
+  margin: 3cqh 0 0;
+  font-family: "El Messiri", serif;
+  font-size: 7cqw;
+  line-height: 1.55;
+  color: var(--purple);
+}
+
+/* الغلاف (الأمامي والخلفي) */
+.fb-cover,
+.fb-back,
+.fb-single .fb-cover .fb-face,
+.fb-single .fb-back .fb-face {
+  background: linear-gradient(115deg, #5b3b98 0%, #4b2e83 45%, #3d2370 100%);
+  color: #fff;
+}
+.fb-cover {
+  border-radius: 12px 3px 3px 12px;
+  box-shadow:
+    inset -8px 0 12px -6px rgba(0, 0, 0, 0.35),
+    0 30px 40px -20px rgba(36, 26, 53, 0.55);
+}
+.fb-cover-in {
+  position: absolute;
+  inset: 0;
+  padding: 10cqh 11cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+.fb-cover-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+}
+.fb-cover-frame {
+  position: absolute;
+  inset: 3.4cqw;
+  border: 1px solid rgba(249, 181, 98, 0.45);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.fb-cover-logo {
+  position: relative;
+  width: 30cqw;
+  height: auto;
+}
+.fb-cover-mid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqh;
+}
+.fb-cover-kicker {
+  color: var(--flame);
+  font-size: 4.2cqw;
+  font-weight: 700;
+}
+.fb-cover-mid h1 {
+  margin: 0;
+  font-family: "El Messiri", serif;
+  font-weight: 600;
+  font-size: 12cqw;
+  line-height: 1.2;
+}
+.fb-cover-sub {
+  position: relative;
+  color: #d9cdee;
+  font-size: 3.8cqw;
+}
+.fb-cover-flames {
+  position: relative;
+  display: flex;
+  gap: 2.6cqw;
+  min-height: 7cqw;
+}
+.fb-cover-flames img {
+  width: 5cqw;
+  height: auto;
+  animation: fbFlick 2.6s ease-in-out infinite;
+}
+.fb-cover-flames img:nth-child(2n) {
+  animation-delay: 0.6s;
+}
+.fb-backcover {
+  justify-content: center;
+  gap: 4cqh;
+}
+.fb-book[data-closed="true"] .fb-cover:hover {
+  filter: brightness(1.06);
+}
+
+/* ---------- الكتابة على الصفحة بعد أن تستقر ---------- */
+.fb-rise {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.12em 0.04em 0.2em;
+  margin: -0.12em -0.04em -0.2em;
+}
+.fb-rise > span {
+  display: inline-block;
+  transform: translateY(115%);
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+}
+.fb-fade {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.8s ease var(--d, 0ms),
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+}
+.fb-plate.fb-fade {
+  transform: translateY(12px) rotate(1.4deg);
+}
+.fb-draw {
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+}
+.fb-center .fb-draw {
+  transform-origin: center;
+}
+.fb-face[data-on="on"] .fb-rise > span,
+.fb-face[data-on="on"] .fb-draw {
+  transform: none;
+}
+.fb-face[data-on="on"] .fb-fade {
+  opacity: 1;
+  transform: none;
+}
+.fb-face[data-on="on"] .fb-plate.fb-fade {
+  transform: rotate(1.4deg);
+}
+
+/* ---------- الجوال: صفحة واحدة ---------- */
+.fb-single {
+  position: relative;
+  z-index: 2;
+  width: min(88vw, 420px, calc((100svh - 170px) * 0.72));
+  aspect-ratio: 0.72;
+  perspective: 1800px;
+  animation: fbArrive 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fb-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 100% 50%;
+  transition:
+    transform 1s cubic-bezier(0.65, 0, 0.25, 1),
+    box-shadow 1s;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 10px 4px 4px 10px;
+  box-shadow: 0 24px 40px -24px rgba(36, 26, 53, 0.55);
+  cursor: pointer;
+}
+.fb-sheet[data-flipped="true"] {
+  transform: rotateY(180deg);
+  pointer-events: none;
+}
+.fb-sheet .fb-face {
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f6efe2 0, var(--paper) 5%, var(--paper) 93%, #e9dfcd 100%);
+}
+.fb-sheet .fb-pc {
+  padding-inline: 10cqw;
+}
+
+@media (max-width: 760px) {
+  .fb-root {
+    padding: 70px 12px 90px;
+  }
+  .fb-kicker {
+    font-size: 3.8cqw;
+  }
+  .fb-text {
+    font-size: 4.6cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-leaf,
+  .fb-sheet,
+  .fb-book {
+    transition-duration: 0.01s !important;
+    animation: none !important;
+  }
+  .fb-glow,
+  .fb-cover-flames img,
+  .fb-plate-empty img {
+    animation: none;
+  }
+}
+
+@media print {
+  .fb-root {
+    display: none !important;
+  }
+}
