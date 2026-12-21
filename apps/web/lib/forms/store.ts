@@ -9,7 +9,8 @@ export async function insertRow(table: "applications" | "messages", row: Record<
     method: "POST",
     headers: {
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      // المفتاح القديم (service_role) يبدأ بـ eyJ ويُرسل أيضًا كـ Bearer؛ الجديد (sb_secret_) يكفيه apikey
+      ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
       "Content-Type": "application/json",
       Prefer: "return=minimal",
     },

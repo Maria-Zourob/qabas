@@ -4,7 +4,8 @@
 import type { Portfolio, Profile, Submission, Week } from "@qabas/shared";
 import { mockApplications, mockGroups, mockMessages, mockProfiles, mockSubmissions, mockWeeks } from "./mock";
 
-export const DEMO = !process.env.NEXT_PUBLIC_SUPABASE_URL;
+// يبقى true حتى نربط صفحات المنصة بـ Supabase (الخطوة القادمة بعد الإعداد)
+export const DEMO = true;
 
 export async function getDashboardStats() {
   return {
