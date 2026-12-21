@@ -9,6 +9,7 @@ const AREA_ROLES: Record<string, string[]> = {
   "/mentor": ["admin", "mentor"],
   "/student": ["student"],
   "/account": ["admin", "mentor", "student"],
+  "/board": ["admin", "mentor"],
 };
 const HOME: Record<string, string> = { admin: "/admin", mentor: "/mentor", student: "/student" };
 
@@ -55,5 +56,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/mentor/:path*", "/student/:path*", "/account/:path*", "/login"],
+  matcher: ["/admin/:path*", "/mentor/:path*", "/student/:path*", "/account/:path*", "/board/:path*", "/login"],
 };

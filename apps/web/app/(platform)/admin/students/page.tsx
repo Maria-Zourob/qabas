@@ -41,7 +41,7 @@ export default async function StudentsPage() {
             <h2>
               {g.name}
               <span className="pf-muted" style={{ fontFamily: "Tajawal", fontWeight: 500 }}>
-                المرشد: {mentor?.full_name ?? "—"}
+                المدرب: {mentor?.full_name ?? "—"}
               </span>
             </h2>
             <div className="pf-table-wrap">

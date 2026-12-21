@@ -19,6 +19,8 @@ const ICONS = {
   review: I(<><path d="M5 4h10l4 4v12H5z" /><path d="M9 13l2 2 4-4" /></>),
   book: I(<><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M8 7h7" /></>),
   week: I(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  board: I(<><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="10" rx="1.5" /><rect x="17" y="4" width="4" height="13" rx="1.5" /></>),
+  cert: I(<><rect x="3" y="4" width="18" height="12" rx="2" /><circle cx="12" cy="17" r="3" /><path d="M10.5 19.5L10 22l2-1 2 1-.5-2.5" /></>),
   key: I(<><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M15 8l2 2" /></>),
 };
 
@@ -28,11 +30,14 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode; key: str
     { key: "applications", href: "/admin/applications", label: "طلبات التسجيل", icon: ICONS.inbox },
     { key: "messages", href: "/admin/messages", label: "الرسائل", icon: ICONS.mail },
     { key: "students", href: "/admin/students", label: "الطلاب والمجموعات", icon: ICONS.users },
+    { key: "board", href: "/board", label: "لوحة العمل", icon: ICONS.board },
     { key: "weeks", href: "/admin/weeks", label: "الأسابيع والمهام", icon: ICONS.week },
+    { key: "certificates", href: "/admin/certificates", label: "الشهادات", icon: ICONS.cert },
   ],
   mentor: [
     { key: "home", href: "/mentor", label: "مجموعتي", icon: ICONS.users },
-    { key: "review", href: "/mentor#review", label: "بانتظار المراجعة", icon: ICONS.review },
+    { key: "review", href: "/mentor#review", label: "تسليمات الطلاب", icon: ICONS.review },
+    { key: "board", href: "/board?as=mentor", label: "لوحة العمل", icon: ICONS.board },
   ],
   student: [
     { key: "home", href: "/student", label: "رحلتي", icon: ICONS.week },
@@ -41,7 +46,7 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode; key: str
 };
 const ACCOUNT = { key: "account", href: "/account", label: "حسابي", icon: ICONS.key };
 
-const ROLE_LABEL: Record<Role, string> = { admin: "الإدارة", mentor: "مرشد", student: "طالب" };
+const ROLE_LABEL: Record<Role, string> = { admin: "الإدارة", mentor: "مدرب", student: "طالب" };
 
 export function Avatar({ name, src, size = 40 }: { name: string; src?: string | null; size?: number }) {
   return (

@@ -743,3 +743,13 @@ a.pf-stat:hover {
 }
 
 .st-share { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+.st-cert {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(110deg, #fff8ec, #fff 60%);
+  border-color: #f5e1bf;
+}
+.st-cert > img { width: 22px; height: auto; }

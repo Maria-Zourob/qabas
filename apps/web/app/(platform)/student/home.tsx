@@ -1,5 +1,5 @@
 "use client";
-// صفحة الطالب: صورته، تقدّمه بالشعلات، مهمة الأسبوع والتسليم، وملاحظات المرشد.
+// صفحة الطالب: صورته، تقدّمه بالشعلات، مهمة الأسبوع والتسليم، وملاحظات المدرب.
 // الصور تُضغط هنا (WebP صغير) قبل الرفع — مهم لنت غزة.
 import type { Week } from "@qabas/shared";
 import Link from "next/link";
@@ -23,11 +23,13 @@ export function StudentHome({
   weeks,
   subs: initial,
   mustChange,
+  certificateCode,
 }: {
   me: Person;
   weeks: Week[];
   subs: SubmissionWithWeek[];
   mustChange: boolean;
+  certificateCode: string | null;
 }) {
   const [subs, setSubs] = useState(initial);
   const [avatar, setAvatar] = useState<string | null>(me.avatar_url ?? null);
@@ -153,6 +155,20 @@ export function StudentHome({
         </Link>
       </section>
 
+      {certificateCode && (
+        <section className="pf-card st-cert">
+          <img src="/brand/flame.svg" alt="" aria-hidden="true" />
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <b>مبروك! شهادة إتمامك جاهزة 🎓</b>
+            <p className="pf-muted" style={{ margin: "4px 0 0" }}>
+              حمّلها PDF، أو شارك رابطها؛ فيها رمز يتحقق منه أي أحد.
+            </p>
+          </div>
+          <a className="pf-btn flame" href={`/certificate/${certificateCode}`} target="_blank" rel="noreferrer">
+            افتح الشهادة
+          </a>
+        </section>
+      )}
       <ShareCard me={me} />
 
       {current && (
@@ -169,11 +185,11 @@ export function StudentHome({
           )}
           {currentSub?.status === "needs_changes" && !sent && (
             <div className="pf-note">
-              <b>ملاحظة المرشد:</b> {currentSub.mentor_feedback}
+              <b>ملاحظة المدرب:</b> {currentSub.mentor_feedback}
             </div>
           )}
           {sent || currentSub?.status === "submitted" ? (
-            <div className="pf-note ok">وصل تسليمك! سيراجعه مرشدك ويكتب لك ملاحظاته قريبًا.</div>
+            <div className="pf-note ok">وصل تسليمك! سيراجعه مدربك ويكتب لك ملاحظاته قريبًا.</div>
           ) : (
             <form onSubmit={submit} noValidate style={{ display: "grid", gap: 14 }}>
               <div className="pf-two" style={{ gap: 14 }}>
@@ -242,7 +258,7 @@ function ShareCard({ me }: { me: Person }) {
   if (!me.public_portfolio)
     return (
       <div className="pf-note" style={{ margin: 0 }}>
-        ملف إنجازك خاص الآن، يراه أنت ومرشدك فقط. بعد موافقة ولي أمرك تقدر الإدارة تنشره، وتشاركه مع أهلك وأصحابك.
+        ملف إنجازك خاص الآن، يراه أنت ومدربك فقط. بعد موافقة ولي أمرك تقدر الإدارة تنشره، وتشاركه مع أهلك وأصحابك.
       </div>
     );
   const url = typeof window !== "undefined" ? `${window.location.origin}/portfolio/${me.username}` : `/portfolio/${me.username}`;

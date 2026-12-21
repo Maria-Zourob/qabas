@@ -4,7 +4,20 @@
 // - الوضع الحقيقي: تستدعي @qabas/api بجلسة المستخدم، وRLS في القاعدة هي الحارس الحقيقي.
 // كل دالة ترجع { ok: true, ... } أو { ok: false, error } — ولا ترمي أخطاء للواجهة.
 import * as api from "@qabas/api";
-import { approveApplicationSchema, reviewSchema, submissionSchema, weekSchema, type ApplicationStatus } from "@qabas/shared";
+import {
+  approveApplicationSchema,
+  reviewSchema,
+  submissionSchema,
+  taskReviewSchema,
+  taskSchema,
+  weekSchema,
+  type ApplicationStatus,
+  type Task,
+  type TaskComment,
+  type TaskInput,
+  type TaskReviewInput,
+  type TaskStatus,
+} from "@qabas/shared";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
@@ -260,6 +273,176 @@ export async function setPortfolioPublicAction(studentId: string, isPublic: bool
     const { db } = await requireRole(["admin"]);
     await api.adminUpdateProfile(db, studentId, { public_portfolio: isPublic });
     revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ لوحة عمل الفريق ------------------------------ */
+
+export async function saveTaskAction(input: TaskInput): Promise<Result<{ task: Task }>> {
+  const v = taskSchema.safeParse(input);
+  if (!v.success) return { ok: false, error: v.error.issues[0]?.message ?? "تأكد من البيانات" };
+  if (DEMO) {
+    const now = new Date().toISOString();
+    const d = v.data;
+    return {
+      ok: true,
+      task: {
+        id: d.id ?? `t-new-${Date.now()}`,
+        kind: d.kind,
+        status: "todo",
+        priority: d.priority,
+        title: d.title,
+        description: d.description || null,
+        assignee_id: d.assigneeId || "u-m1",
+        created_by: null,
+        due_date: d.dueDate || null,
+        position: Date.now() / 1000,
+        group_id: d.groupId || null,
+        week_id: d.weekId || null,
+        session_date: d.sessionDate || null,
+        present_ids: d.presentIds,
+        covered: d.covered || null,
+        challenges: d.challenges || null,
+        next_steps: d.nextSteps || null,
+        photos: [],
+        rating: null,
+        admin_note: null,
+        reviewed_by: null,
+        reviewed_at: null,
+        created_at: now,
+        updated_at: now,
+      },
+    };
+  }
+  try {
+    const { db, me } = await requireRole(["admin", "mentor"]);
+    const task = await api.saveTask(db, me.role === "admin" ? v.data : { ...v.data, assigneeId: undefined }, me.id);
+    revalidatePath("/board");
+    return { ok: true, task };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function moveTaskAction(id: string, status: TaskStatus, position: number): Promise<Result> {
+  if (DEMO) return status === "done" ? { ok: false, error: "الإدارة فقط تعتمد المهمة (من نافذة المراجعة)" } : { ok: true };
+  try {
+    const { db } = await requireRole(["admin", "mentor"]);
+    await api.moveTask(db, id, status, position);
+    revalidatePath("/board");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function deleteTaskAction(id: string): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin", "mentor"]);
+    await api.deleteTask(db, id);
+    revalidatePath("/board");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function addTaskCommentAction(taskId: string, body: string): Promise<Result<{ comment: TaskComment }>> {
+  if (!body.trim()) return { ok: false, error: "اكتب الملاحظة" };
+  if (DEMO)
+    return {
+      ok: true,
+      comment: { id: `c-${Date.now()}`, task_id: taskId, author_id: null, body: body.trim(), system: false, created_at: new Date().toISOString() },
+    };
+  try {
+    const { db, me } = await requireRole(["admin", "mentor"]);
+    const comment = await api.addTaskComment(db, taskId, body, me.id);
+    return { ok: true, comment };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function reviewTaskAction(input: TaskReviewInput): Promise<Result> {
+  const v = taskReviewSchema.safeParse(input);
+  if (!v.success) return { ok: false, error: "اختر تقييمًا من 1 إلى 5" };
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.reviewTask(db, v.data);
+    revalidatePath("/board");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** صورة لتقرير الجلسة (مضغوطة في المتصفح). يرجع الرابط للعرض */
+export async function uploadTaskPhotoAction(form: FormData): Promise<Result<{ path: string; url: string }>> {
+  const taskId = String(form.get("taskId") ?? "");
+  const file = form.get("photo");
+  if (!(file instanceof Blob) || !file.size) return { ok: false, error: "اختر صورة" };
+  if (file.size > 1_500_000) return { ok: false, error: "الصورة كبيرة" };
+  if (DEMO) return { ok: true, path: "", url: "" };
+  try {
+    const { db, me } = await requireRole(["admin", "mentor"]);
+    const { data: task } = await db.from("tasks").select("photos").eq("id", taskId).single();
+    if (!task) return { ok: false, error: "المهمة غير موجودة" };
+    if ((task.photos as string[]).length >= 4) return { ok: false, error: "4 صور كحد أقصى" };
+    const path = `${me.id}/${taskId}-${Date.now()}.webp`;
+    const up = await db.storage.from("reports").upload(path, file, { contentType: "image/webp" });
+    if (up.error) throw new Error(up.error.message);
+    await api.setTaskPhotos(db, taskId, [...(task.photos as string[]), path]);
+    const { data } = await createAdminClient().storage.from("reports").createSignedUrl(path, 3600);
+    revalidatePath("/board");
+    return { ok: true, path, url: data?.signedUrl ?? "" };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function removeTaskPhotoAction(taskId: string, index: number): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin", "mentor"]);
+    const { data: task } = await db.from("tasks").select("photos").eq("id", taskId).single();
+    if (!task) return { ok: false, error: "المهمة غير موجودة" };
+    const photos = [...(task.photos as string[])];
+    const [removed] = photos.splice(index, 1);
+    await api.setTaskPhotos(db, taskId, photos);
+    if (removed) await db.storage.from("reports").remove([removed]);
+    revalidatePath("/board");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ الشهادات ------------------------------ */
+
+export async function issueCertificateAction(studentId: string, weeksDone: number): Promise<Result<{ code: string }>> {
+  // الوضع التجريبي: رمز يدلّ على الطالب حتى تفتح صفحة الشهادة للمعاينة
+  if (DEMO) return { ok: true, code: `DEMO-${studentId.toUpperCase()}` };
+  try {
+    const { db, me } = await requireRole(["admin"]);
+    const c = await api.issueCertificate(db, studentId, weeksDone, me.id);
+    revalidatePath("/admin/certificates");
+    return { ok: true, code: c.code };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function setCertificateRevokedAction(id: string, revoked: boolean): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.setCertificateRevoked(db, id, revoked);
+    revalidatePath("/admin/certificates");
     return { ok: true };
   } catch (e) {
     return fail(e);

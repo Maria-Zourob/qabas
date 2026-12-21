@@ -164,7 +164,7 @@ function WeekLeft({ item, n }: { item: Data["items"][number]; n: number }) {
       )}
       {item.mentor_feedback && (
         <blockquote className="fb-quote fb-fade" style={d(520)}>
-          <span>كلمة المرشد</span>
+          <span>كلمة المدرب</span>
           {item.mentor_feedback}
         </blockquote>
       )}

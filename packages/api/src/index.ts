@@ -5,3 +5,5 @@ export * from "./submissions";
 export * from "./admin";
 export * from "./forms";
 export * from "./portfolio";
+export * from "./board";
+export * from "./certificates";

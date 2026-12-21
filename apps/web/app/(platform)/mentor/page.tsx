@@ -3,7 +3,7 @@ import { Avatar, PageHead, PlatformShell } from "@/components/platform/shell";
 import { getCurrentUser, listGroups, listStudentsForMentor, listSubmissionsForMentor, listWeeks } from "@/lib/platform/data";
 import { ReviewBoard } from "./review";
 
-export const metadata: Metadata = { title: "لوحة المرشد" };
+export const metadata: Metadata = { title: "لوحة المدرب" };
 
 export default async function MentorPage() {
   const me = (await getCurrentUser("mentor"))!; // الـ middleware يضمن وجود الجلسة في الوضع الحقيقي

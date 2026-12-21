@@ -100,3 +100,59 @@ export interface Portfolio {
   grade: 8 | 9 | null;
   items: PortfolioItem[];
 }
+
+export interface Task {
+  id: string;
+  kind: import("./constants").TaskKind;
+  status: import("./constants").TaskStatus;
+  priority: import("./constants").TaskPriority;
+  title: string;
+  description: string | null;
+  assignee_id: string;
+  created_by: string | null;
+  due_date: string | null;
+  position: number;
+  group_id: string | null;
+  week_id: string | null;
+  session_date: string | null;
+  present_ids: string[];
+  covered: string | null;
+  challenges: string | null;
+  next_steps: string | null;
+  photos: string[];
+  rating: number | null;
+  admin_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskComment {
+  id: string;
+  task_id: string;
+  author_id: string | null;
+  body: string;
+  system: boolean;
+  created_at: string;
+}
+
+export interface Certificate {
+  id: string;
+  code: string;
+  student_id: string;
+  program: string;
+  weeks_done: number;
+  issued_by: string | null;
+  issued_at: string;
+  revoked: boolean;
+}
+
+export interface CertificateCheck {
+  code: string;
+  full_name: string;
+  program: string;
+  weeks_done: number;
+  issued_at: string;
+  revoked: boolean;
+}

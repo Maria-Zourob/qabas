@@ -11,7 +11,7 @@
 
 كل الفروع مبنية فوق بعض، فآخر فرع فيه كل الشغل. يكفي PR واحد:
 
-1. افتحي https://github.com/Maria-Zourob/qabas/compare/main...feature/weeks-share-quality?expand=1 واضغطي **Create pull request**.
+1. افتحي https://github.com/Maria-Zourob/qabas/compare/main...feature/team-board-certificates?expand=1 واضغطي **Create pull request**.
 2. استني تعليق Vercel فيه رابط **Preview**، وتصفحي الموقع والمنصة (المنصة على البيانات التجريبية).
 3. إذا كله تمام: **Merge pull request ← Confirm**.
 
@@ -72,10 +72,11 @@ QABAS_FROM_EMAIL=onboarding@resend.dev
 2. افتحي من المشروع الملف `supabase/migrations/20261216000001_init.sql`، انسخي **كل** محتواه، الصقيه، واضغطي **Run**.
    - المتوقع: `Success. No rows returned`
 3. Query جديد، ونفس الشيء للملف `supabase/migrations/20261216000002_storage.sql`.
-4. Query جديد، ونفس الشيء للملف `supabase/seed.sql` (الأسابيع الستة + «المجموعة الأولى»). تقدري تعدّلي العناوين والمهام قبل التشغيل.
+4. Query جديد، ونفس الشيء للملف `supabase/migrations/20261221000003_board_certificates.sql` (لوحة العمل والشهادات).
+5. Query جديد، ونفس الشيء للملف `supabase/seed.sql` (الأسابيع الستة + «المجموعة الأولى»). تقدري تعدّلي العناوين والمهام قبل التشغيل.
 
 ✅ تحققي: من **Table Editor** لازم تشوفي الجداول:
-`profiles, groups, weeks, submissions, applications, messages`
+`profiles, groups, weeks, submissions, applications, messages, tasks, task_comments, certificates`
 
 ### 3.3 إعدادات الدخول
 
@@ -226,7 +227,11 @@ where name = 'المجموعة الأولى';
 4. ادخلي كمرشد ← راجعي التسليم واكتبي ملاحظة ← «تمت المراجعة».
 5. ارجعي كطالب ← افتحي «ملف إنجازي»: لازم يظهر الأسبوع 1 بالكتاب مع الصورة وكلمة المرشد.
 
-✅ إذا مرّت الخمس خطوات، المنصة شغّالة فعليًا.
+6. كمدرب: **لوحة العمل ← + تقرير جلسة**، علّم الحضور، أضف صورة، وانقلها «بانتظار المراجعة».
+7. كإدارة: افتح البطاقة ← قيّمها بالشعلات ← **اعتماد**.
+8. **الإدارة ← الشهادات ← إصدار** للطالب التجريبي، وافتح الشهادة وامسح رمز QR من جوالك.
+
+✅ إذا مرّت الخطوات كلها، المنصة شغّالة فعليًا.
 
 ### إذا صار خطأ في المنصة
 
@@ -235,7 +240,7 @@ where name = 'المجموعة الأولى';
 | بعد الدخول يرجعك على `/login` | تأكدي من `NEXT_PUBLIC_SUPABASE_URL` و `ANON_KEY`، وإنك عملتِ Redeploy |
 | `/admin` يحوّلك على `/student` | حسابك ما صار `admin` — أعيدي SQL الخطوة 3.4 |
 | «قبول» يعطي خطأ عن `SERVICE_ROLE_KEY` | المفتاح السري ناقص في Vercel |
-| الصور ما بتظهر | ملف `storage.sql` ما اشتغل — أعيديه |
+| الصور ما بتظهر | ملف `storage.sql` أو `board_certificates.sql` ما اشتغل — أعيديه |
 | صفحة الطالب فاضية من المهام | ما في أسبوع منشور — من **الإدارة ← الأسابيع والمهام** فعّلي زر النشر |
 
 ابعتيلي السطر الأحمر من **Vercel ← Logs** (بدون مفاتيح) إذا علقتِ.
@@ -250,7 +255,7 @@ Vercel ← مشروع qabas ← تبويب **Analytics ← Enable**، وتبوي
 - [ ] دمجت التحديثات (PR واحد)
 - [ ] إيميل قبس جاهز
 - [ ] مفتاح Resend
-- [ ] مشروع Supabase + ملفات SQL الثلاثة
+- [ ] مشروع Supabase + ملفات SQL الأربعة
 - [ ] أطفأت Confirm email و Allow sign up
 - [ ] حسابي admin
 - [ ] `.env.local` على اللاب

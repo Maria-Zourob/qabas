@@ -81,7 +81,7 @@ export default async function PortfolioPage({ params }: Props) {
             {i.description && <p className="book-lead">{i.description}</p>}
             {i.mentor_feedback && (
               <blockquote>
-                <span>كلمة المرشد</span>
+                <span>كلمة المدرب</span>
                 {i.mentor_feedback}
               </blockquote>
             )}
@@ -101,7 +101,7 @@ export default async function PortfolioPage({ params }: Props) {
         {!p.items.length && (
           <section className="book-page">
             <h2>الصفحات قادمة</h2>
-            <p className="book-lead">كل مهمة يراجعها المرشد تصبح صفحة جديدة في هذا الكتاب.</p>
+            <p className="book-lead">كل مهمة يراجعها المدرب تصبح صفحة جديدة في هذا الكتاب.</p>
           </section>
         )}
 

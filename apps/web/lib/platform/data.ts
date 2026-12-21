@@ -3,11 +3,21 @@
 // الوضع الحقيقي (LIVE): Supabase عبر @qabas/api بجلسة المستخدم، وRLS تحدّد ما يراه كل دور.
 // للتبديل انظري lib/platform/env.ts — لا تتغيّر أي صفحة.
 import * as api from "@qabas/api";
-import type { Application, Group, Message, Portfolio, Profile, Role, Submission, Week } from "@qabas/shared";
+import type { Application, Certificate, CertificateCheck, Group, Message, Portfolio, Profile, Role, Submission, Task, TaskComment, Week } from "@qabas/shared";
 import { signPaths } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO } from "./env";
-import { mockApplications, mockGroups, mockMessages, mockProfiles, mockSubmissions, mockWeeks } from "./mock";
+import {
+  mockApplications,
+  mockCertificates,
+  mockGroups,
+  mockMessages,
+  mockProfiles,
+  mockSubmissions,
+  mockTaskComments,
+  mockTasks,
+  mockWeeks,
+} from "./mock";
 
 export { DEMO, LIVE } from "./env";
 
@@ -214,4 +224,102 @@ export async function getPortfolio(username: string): Promise<(Portfolio & { gro
     items,
     group: mockGroups.find((g) => g.id === st.group_id)?.name,
   };
+}
+
+/* ------------------------------ لوحة عمل الفريق ------------------------------ */
+
+export type BoardTask = Task & { photo_urls: string[] };
+export type BoardData = {
+  tasks: BoardTask[];
+  comments: TaskComment[];
+  people: Pick<Profile, "id" | "full_name" | "role" | "group_id">[]; // المدربون والإدارة والطلاب (للحضور)
+  groups: Group[];
+  weeks: Week[];
+};
+
+/** المهام التي يراها المستخدم (RLS: المدرب مهامه، الإدارة الجميع) + ما تحتاجه اللوحة */
+export async function getBoard(viewer: Person): Promise<BoardData> {
+  if (DEMO) {
+    const tasks = mockTasks.filter((t) => viewer.role === "admin" || t.assignee_id === viewer.id);
+    const ids = new Set(tasks.map((t) => t.id));
+    const groups = viewer.role === "admin" ? mockGroups : mockGroups.filter((g) => g.mentor_id === viewer.id);
+    const gids = new Set(groups.map((g) => g.id));
+    return {
+      tasks: tasks.map((t) => ({ ...t, photo_urls: [] })),
+      comments: mockTaskComments.filter((c) => ids.has(c.task_id)),
+      people: mockProfiles
+        .filter((p) => p.role !== "student" || (p.group_id && gids.has(p.group_id)))
+        .map(({ id, full_name, role, group_id }) => ({ id, full_name, role, group_id })),
+      groups,
+      weeks: mockWeeks,
+    };
+  }
+  const client = await db();
+  const tasks = await api.listTasks(client);
+  const [comments, profiles, groups, weeks, photos] = await Promise.all([
+    tasks.length
+      ? client.from("task_comments").select("*").in("task_id", tasks.map((t) => t.id)).order("created_at").then((r) => (r.data ?? []) as TaskComment[])
+      : Promise.resolve([] as TaskComment[]),
+    // RLS: الإدارة ترى الجميع؛ المدرب يرى نفسه وطلاب مجموعته — والأسماء تأتي من الطرفين
+    client.from("profiles").select("id, full_name, role, group_id").then((r) => (r.data ?? []) as BoardData["people"]),
+    api.listGroups(client),
+    api.listWeeks(client),
+    signPaths("reports", tasks.flatMap((t) => t.photos)),
+  ]);
+  return {
+    tasks: tasks.map((t) => ({ ...t, photo_urls: t.photos.map((p) => photos.get(p) ?? "").filter(Boolean) })),
+    comments,
+    people: profiles,
+    groups: viewer.role === "admin" ? groups : groups.filter((g) => g.mentor_id === viewer.id),
+    weeks,
+  };
+}
+
+/* ------------------------------ الشهادات ------------------------------ */
+
+export type CertificateRow = { student: Person; reviewed: number; certificate: Certificate | null; group?: string };
+
+/** كل الطلاب مع عدد أسابيعهم المراجَعة وشهادتهم إن وُجدت (للإدارة) */
+export async function listCertificateRows(): Promise<CertificateRow[]> {
+  const students = await listStudents();
+  const groups = await listGroups();
+  let subs: Pick<Submission, "student_id" | "status">[];
+  let certs: Certificate[];
+  if (DEMO) {
+    subs = mockSubmissions;
+    certs = mockCertificates;
+  } else {
+    const client = await db();
+    subs = ((await client.from("submissions").select("student_id, status").eq("status", "reviewed")).data ?? []) as typeof subs;
+    certs = await api.listCertificates(client);
+  }
+  return students.map((st) => ({
+    student: st,
+    reviewed: subs.filter((x) => x.student_id === st.id && x.status === "reviewed").length,
+    certificate: certs.find((c) => c.student_id === st.id) ?? null,
+    group: groups.find((g) => g.id === st.group_id)?.name,
+  }));
+}
+
+export async function getMyCertificate(studentId: string): Promise<Certificate | null> {
+  if (DEMO) return mockCertificates.find((c) => c.student_id === studentId && !c.revoked) ?? null;
+  const { data } = await (await db()).from("certificates").select("*").eq("student_id", studentId).eq("revoked", false).maybeSingle();
+  return (data as Certificate) ?? null;
+}
+
+/** التحقق من شهادة بالرمز (عام) */
+export async function verifyCertificate(code: string): Promise<CertificateCheck | null> {
+  if (DEMO) {
+    const up = code.toUpperCase();
+    const demoId = up.startsWith("DEMO-") ? up.slice(5).toLowerCase() : null;
+    const c =
+      mockCertificates.find((x) => x.code === up) ??
+      (demoId && mockProfiles.some((p) => p.id === demoId)
+        ? { ...mockCertificates[0], code: up, student_id: demoId, weeks_done: mockSubmissions.filter((x) => x.student_id === demoId && x.status === "reviewed").length, issued_at: new Date().toISOString() }
+        : null);
+    if (!c) return null;
+    const st = mockProfiles.find((p) => p.id === c.student_id)!;
+    return { code: c.code, full_name: st.full_name, program: c.program, weeks_done: c.weeks_done, issued_at: c.issued_at, revoked: c.revoked };
+  }
+  return api.verifyCertificate(await db(), code).catch(() => null);
 }

@@ -11,7 +11,7 @@ export function createAdminClient() {
 }
 
 /** روابط عرض مؤقتة لصور من bucket خاص (ساعة) */
-export async function signPaths(bucket: "avatars" | "submissions", paths: (string | null | undefined)[]) {
+export async function signPaths(bucket: "avatars" | "submissions" | "reports", paths: (string | null | undefined)[]) {
   const list = [...new Set(paths.filter((p): p is string => !!p))];
   const out = new Map<string, string>();
   if (!list.length) return out;

@@ -1,5 +1,5 @@
 // بيانات تجريبية للمنصة — تُستبدل تلقائيًا ببيانات Supabase لما تُضاف المفاتيح (انظري lib/platform/data.ts)
-import type { Application, Group, Message, Profile, Submission, Week } from "@qabas/shared";
+import type { Application, Certificate, Group, Message, Profile, Submission, Task, TaskComment, Week } from "@qabas/shared";
 
 const iso = (daysAgo: number, h = 10) => new Date(Date.UTC(2026, 11, 21 - daysAgo, h, 15)).toISOString();
 
@@ -111,4 +111,80 @@ export const mockMessages: Message[] = [
   { id: "m2", kind: "join", name: "أسيل ماضي", email: null, phone: "0599887766", organization: null, role_interest: "متطوّع أو مدرّب", body: "طالبة هندسة حاسوب، أحب أكون مرشدة لمجموعة في رفح.", is_read: false, created_at: iso(1, 15) },
   { id: "m3", kind: "contact", name: "أم يوسف", email: null, phone: "0592221110", organization: null, role_interest: "طالب أو ولي أمر", body: "ابني في الصف السابع، هل يقدر يسجّل في الدفعة الجاية؟", is_read: false, created_at: iso(2, 19) },
   { id: "m4", kind: "contact", name: "أحمد سالم", email: "ahmad@example.com", phone: null, organization: null, role_interest: "طالب أو ولي أمر", body: "شكرًا لكم، سارة صارت تحكي عن البرمجة كل يوم!", is_read: true, created_at: iso(6, 13) },
+];
+
+// ---------- لوحة عمل الفريق ----------
+const day = (d: number) => new Date(Date.UTC(2026, 11, 21 + d)).toISOString().slice(0, 10);
+const t = (id: string, extra: Partial<Task>): Task => ({
+  id,
+  kind: "other",
+  status: "todo",
+  priority: "normal",
+  title: "",
+  description: null,
+  assignee_id: "u-m1",
+  created_by: "u-m1",
+  due_date: null,
+  position: Number(id.replace(/\D/g, "")),
+  group_id: null,
+  week_id: null,
+  session_date: null,
+  present_ids: [],
+  covered: null,
+  challenges: null,
+  next_steps: null,
+  photos: [],
+  rating: null,
+  admin_note: null,
+  reviewed_by: null,
+  reviewed_at: null,
+  created_at: iso(10),
+  updated_at: iso(1),
+  ...extra,
+});
+
+export const mockTasks: Task[] = [
+  t("t1", {
+    kind: "session_report", status: "done", title: "تقرير جلسة الأسبوع 3 — الشروط", group_id: "g1", week_id: "w3",
+    session_date: day(-12), present_ids: ["s1", "s2", "s3"],
+    covered: "شرحنا «إذا… وإلا» بلعبة جمع النجوم، وكل طالب أضاف شرطًا للعبته.",
+    challenges: "انقطاع الكهرباء آخر نصف ساعة؛ أكملنا على الجوالات.",
+    next_steps: "مراجعة سريعة للشروط في بداية الأسبوع القادم.",
+    rating: 5, admin_note: "تقرير واضح ومفصّل، شكرًا على التصرّف السريع وقت الانقطاع.", reviewed_by: "u-admin", reviewed_at: iso(11),
+  }),
+  t("t2", {
+    kind: "session_report", status: "in_review", title: "تقرير جلسة الأسبوع 4 — المتغيّرات", group_id: "g1", week_id: "w4",
+    session_date: day(-5), present_ids: ["s1", "s2", "s4"],
+    covered: "بنينا عدّاد النقاط والوقت، وجرّب كل طالب تغيير القيم.",
+    challenges: "ليان غابت للمرة الثانية — تواصلت مع أهلها.",
+    next_steps: "جلسة قصيرة لليان لتعويض ما فاتها.",
+  }),
+  t("t3", { kind: "follow_up", status: "in_progress", priority: "high", title: "متابعة غياب ليان منصور", description: "الاتصال بولي الأمر وترتيب جلسة تعويض.", due_date: day(1) }),
+  t("t4", { kind: "prep", status: "todo", title: "تحضير مادة الأسبوع 5 — الدوال", week_id: "w5", due_date: day(3), created_by: "u-admin" }),
+  t("t5", { kind: "prep", status: "todo", priority: "low", title: "تجهيز أمثلة إضافية للتكرار", due_date: day(-1) }),
+  t("t6", {
+    assignee_id: "u-m2", created_by: "u-m2", kind: "session_report", status: "in_review", title: "تقرير جلسة الأسبوع 4 — رفح", group_id: "g2", week_id: "w4",
+    session_date: day(-4), present_ids: ["s5", "s6", "s7"],
+    covered: "المتغيّرات من خلال لعبة سباق بسيطة.", challenges: "الإنترنت ضعيف في المكان.", next_steps: "تحميل الأدوات مسبقًا على الأجهزة.",
+  }),
+  t("t7", { assignee_id: "u-m2", created_by: "u-admin", kind: "prep", status: "in_progress", priority: "high", title: "تحميل Scratch على أجهزة مركز رفح", due_date: day(2) }),
+  t("t8", { assignee_id: "u-m2", created_by: "u-m2", kind: "other", status: "done", title: "تجهيز قائمة الطلاب وأرقام الأهالي", rating: 4, admin_note: "ممتاز", reviewed_by: "u-admin", reviewed_at: iso(20) }),
+];
+
+const c = (id: string, task_id: string, author_id: string, body: string, ago: number, system = false): TaskComment => ({
+  id, task_id, author_id, body, system, created_at: iso(ago, 12),
+});
+export const mockTaskComments: TaskComment[] = [
+  c("c1", "t1", "u-m1", "أنشأ المهمة", 12, true),
+  c("c2", "t1", "u-m1", "نقل المهمة إلى «بانتظار المراجعة»", 12, true),
+  c("c3", "t1", "u-admin", "نقل المهمة إلى «مكتمل»", 11, true),
+  c("c4", "t1", "u-admin", "قيّم المهمة 5 من 5", 11, true),
+  c("c5", "t2", "u-m1", "أنشأ المهمة", 5, true),
+  c("c6", "t2", "u-m1", "أرفقت صور الجلسة بعد ما تحسّن النت 🙏", 5),
+  c("c7", "t2", "u-m1", "نقل المهمة إلى «بانتظار المراجعة»", 4, true),
+  c("c8", "t3", "u-admin", "إذا ما رد الأهل اليوم، جرّب بكرة الصبح.", 2),
+];
+
+export const mockCertificates: Certificate[] = [
+  { id: "cert1", code: "QB7F3A91C2", student_id: "s1", program: "البرنامج الأول: أساسيات البرمجة وصناعة الألعاب", weeks_done: 3, issued_by: "u-admin", issued_at: iso(1), revoked: false },
 ];

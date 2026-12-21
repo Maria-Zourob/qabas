@@ -79,7 +79,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
           {pending ? "جارٍ الدخول…" : "دخول"}
         </button>
         <p className="pf-muted" style={{ margin: 0 }}>
-          نسيت كلمة السر؟ تواصل مع مرشدك أو مع فريق قبس على واتساب.
+          نسيت كلمة السر؟ تواصل مع مدربك أو مع فريق قبس على واتساب.
         </p>
       </form>
       {demo && (
@@ -87,7 +87,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
         <span>معاينة سريعة (وضع تجريبي):</span>
         <div className="pf-chips">
           <Link href="/admin" className="pf-btn sm">الإدارة</Link>
-          <Link href="/mentor" className="pf-btn sm">مرشد</Link>
+          <Link href="/mentor" className="pf-btn sm">مدرب</Link>
           <Link href="/student" className="pf-btn sm">طالب</Link>
           <Link href="/portfolio/sara" className="pf-btn sm">ملف إنجاز</Link>
         </div>

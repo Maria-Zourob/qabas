@@ -91,6 +91,32 @@ export const weekSchema = z.object({
   published: z.boolean().default(false),
 });
 
+const optText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
+
+export const taskSchema = z.object({
+  id: z.string().optional(),
+  kind: z.enum(["session_report", "prep", "follow_up", "other"]),
+  priority: z.enum(["low", "normal", "high"]).default("normal"),
+  title: z.string().trim().min(2, "اكتب عنوانًا للمهمة").max(120),
+  description: optText(2000),
+  assigneeId: z.string().optional(), // الإدارة فقط؛ المدرب دائمًا لنفسه
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+  groupId: z.string().optional().or(z.literal("")),
+  weekId: z.string().optional().or(z.literal("")),
+  sessionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+  presentIds: z.array(z.string()).max(60).default([]),
+  covered: optText(2000),
+  challenges: optText(2000),
+  nextSteps: optText(2000),
+});
+
+export const taskReviewSchema = z.object({
+  taskId: z.string(),
+  rating: z.number().int().min(1).max(5),
+  note: optText(2000),
+  decision: z.enum(["approve", "return"]),
+});
+
 export const profileUpdateSchema = z.object({
   fullName: name.optional(),
   bio: z.string().trim().max(300).optional(),
@@ -104,4 +130,6 @@ export type ApproveApplicationInput = z.infer<typeof approveApplicationSchema>;
 export type SubmissionInput = z.infer<typeof submissionSchema>;
 export type ReviewInput = z.infer<typeof reviewSchema>;
 export type WeekInput = z.infer<typeof weekSchema>;
+export type TaskInput = z.infer<typeof taskSchema>;
+export type TaskReviewInput = z.infer<typeof taskReviewSchema>;
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;

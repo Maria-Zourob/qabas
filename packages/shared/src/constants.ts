@@ -11,7 +11,7 @@ export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: "الإدارة",
-  mentor: "مرشد",
+  mentor: "مدرب",
   student: "طالب",
 };
 
@@ -44,3 +44,30 @@ export const JOIN_ROLES = ["مرشد/ة", "مصمم/ة محتوى", "تصوير 
 export const AVATAR_MAX_PX = 400;
 export const COVER_MAX_PX = 1200;
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // بعد الضغط
+
+// ---------- لوحة عمل الفريق ----------
+export const TASK_STATUSES = ["todo", "in_progress", "in_review", "done"] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  todo: "مخطّط",
+  in_progress: "قيد التنفيذ",
+  in_review: "بانتظار المراجعة",
+  done: "مكتمل",
+};
+
+export const TASK_KINDS = ["session_report", "prep", "follow_up", "other"] as const;
+export type TaskKind = (typeof TASK_KINDS)[number];
+export const TASK_KIND_LABELS: Record<TaskKind, string> = {
+  session_report: "تقرير جلسة",
+  prep: "تحضير مادة",
+  follow_up: "متابعة طالب",
+  other: "مهمة أخرى",
+};
+
+export const TASK_PRIORITIES = ["low", "normal", "high"] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = { low: "منخفضة", normal: "عادية", high: "عالية" };
+
+/** أقل عدد أسابيع مراجَعة حتى يستحق الطالب الشهادة */
+export const CERTIFICATE_MIN_WEEKS = 3;
+export const DEFAULT_PROGRAM = "البرنامج الأول: أساسيات البرمجة وصناعة الألعاب";
