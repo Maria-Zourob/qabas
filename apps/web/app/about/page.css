@@ -115,18 +115,6 @@
   background-size: 96px 82px;
 }
 @media (max-width: 640px) {
-  .page-about section,
-  .page-about footer {
-    text-align: center;
-  }
-  .page-about section div[style*="flex-direction:column"],
-  .page-about footer div[style*="flex-direction:column"] {
-    align-items: center !important;
-  }
-  .page-about section div[style*="flex-wrap:wrap"],
-  .page-about footer div[style*="flex-wrap:wrap"] {
-    justify-content: center !important;
-  }
   .page-about .timeline {
     border-right: none !important;
     padding-right: 0 !important;
@@ -393,5 +381,19 @@
   .page-about .vm-card {
     padding: 32px 26px;
     min-height: 0;
+  }
+}
+@media (max-width: 767px) {
+  .page-about .vm-card,
+  .page-about .value {
+    align-items: center;
+    text-align: center;
+  }
+  .page-about .vm-label,
+  .page-about .vm-chain {
+    justify-content: center;
+  }
+  .page-about .vrule {
+    display: none;
   }
 }

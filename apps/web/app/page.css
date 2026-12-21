@@ -137,16 +137,6 @@
   .page-home .vrule {
     display: none;
   }
-  .page-home section,
-  .page-home footer {
-    text-align: center;
-  }
-  .page-home section div[style*="flex-direction:column"],
-  .page-home footer div[style*="flex-direction:column"] {
-    align-items: center !important;
-  }
-  .page-home section div[style*="flex-wrap:wrap"],
-  .page-home footer div[style*="flex-wrap:wrap"],
   .page-home .row {
     justify-content: center !important;
   }
@@ -462,4 +452,9 @@
   .page-home .jdot { transition: none; }
   .page-home .btn,
   .page-home .btn:hover { transform: none; }
+}
+@media (max-width: 767px) {
+  .page-home .audmore {
+    justify-content: center;
+  }
 }

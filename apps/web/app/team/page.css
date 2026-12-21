@@ -72,18 +72,6 @@
     flex-direction: column;
     align-items: center !important;
   }
-  .page-team section,
-  .page-team footer {
-    text-align: center;
-  }
-  .page-team section div[style*="flex-direction:column"],
-  .page-team footer div[style*="flex-direction:column"] {
-    align-items: center !important;
-  }
-  .page-team section div[style*="flex-wrap:wrap"],
-  .page-team footer div[style*="flex-wrap:wrap"] {
-    justify-content: center !important;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-team .rise,

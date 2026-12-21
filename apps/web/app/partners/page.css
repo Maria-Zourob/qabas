@@ -63,18 +63,6 @@
     flex-direction: column;
     align-items: center !important;
   }
-  .page-partners section,
-  .page-partners footer {
-    text-align: center;
-  }
-  .page-partners section div[style*="flex-direction:column"],
-  .page-partners footer div[style*="flex-direction:column"] {
-    align-items: center !important;
-  }
-  .page-partners section div[style*="flex-wrap:wrap"],
-  .page-partners footer div[style*="flex-wrap:wrap"] {
-    justify-content: center !important;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-partners .rise,

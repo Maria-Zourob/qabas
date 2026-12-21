@@ -140,18 +140,6 @@
     flex-direction: column;
     align-items: center !important;
   }
-  .page-method section,
-  .page-method footer {
-    text-align: center;
-  }
-  .page-method section div[style*="flex-direction:column"],
-  .page-method footer div[style*="flex-direction:column"] {
-    align-items: center !important;
-  }
-  .page-method section div[style*="flex-wrap:wrap"],
-  .page-method footer div[style*="flex-wrap:wrap"] {
-    justify-content: center !important;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-method .swap {
