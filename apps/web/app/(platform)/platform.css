@@ -690,3 +690,56 @@ a.pf-stat:hover {
 }
 .st-cover img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
 .st-cover input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ---------- الأسابيع ---------- */
+.wk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.wk-card { display: flex; gap: 18px; align-items: flex-start; }
+.wk-card[data-published="false"] { background: #fbf9f5; }
+.wk-num {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #4b2e83;
+  color: #fff;
+  font: 600 20px "El Messiri", serif;
+}
+.wk-card[data-published="false"] .wk-num { background: #d6cbe6; color: #4b2e83; }
+.wk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.wk-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 17px; }
+.wk-body p { margin: 0; color: #4f4562; line-height: 1.8; font-size: 14.5px; }
+.wk-task { background: #faf5ed; border-radius: 10px; padding: 8px 12px; }
+.wk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wk-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #d6cbe6;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.wk-switch span {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wk-switch[aria-checked="true"] { background: #1e7f75; }
+.wk-switch[aria-checked="true"] span { transform: translateX(-20px); }
+.wk-form { display: flex; flex-direction: column; gap: 14px; }
+.wk-row { display: flex; gap: 14px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .wk-card { flex-wrap: wrap; }
+  .wk-actions { width: 100%; }
+}
+
+.st-share { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }

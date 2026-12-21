@@ -28,6 +28,7 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode; key: str
     { key: "applications", href: "/admin/applications", label: "طلبات التسجيل", icon: ICONS.inbox },
     { key: "messages", href: "/admin/messages", label: "الرسائل", icon: ICONS.mail },
     { key: "students", href: "/admin/students", label: "الطلاب والمجموعات", icon: ICONS.users },
+    { key: "weeks", href: "/admin/weeks", label: "الأسابيع والمهام", icon: ICONS.week },
   ],
   mentor: [
     { key: "home", href: "/mentor", label: "مجموعتي", icon: ICONS.users },

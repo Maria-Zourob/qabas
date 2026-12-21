@@ -94,6 +94,7 @@ export default function ProgramsPage() {
               }}
             >
               <PhotoSlot
+                priority
                 id="programs-1"
                 label="صورة: لقاء وجاهي مع طلاب البرنامج الأول"
                 style={{

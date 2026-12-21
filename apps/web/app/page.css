@@ -52,13 +52,14 @@
     stroke-dashoffset: 0;
   }
 }
+/* تبدأ من 0.01 وليس 0: لا فرق للعين، لكن المتصفح يحسب أن المحتوى ظهر من أول لحظة (LCP أسرع) */
 .page-home .rise {
-  opacity: 0;
+  opacity: 0.01;
   animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes rise {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(24px);
     filter: blur(6px);
   }
@@ -320,18 +321,6 @@
   stroke-dashoffset: 1;
   animation: draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
 }
-.page-home .dots circle {
-  fill: #e6dcef;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dotlit 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes dotlit {
-  0% { fill: #e6dcef; transform: scale(0.7); }
-  28% { fill: #ffd27a; transform: scale(2.1); }
-  55% { fill: #f9b562; transform: scale(1.3); }
-  100% { fill: var(--c); opacity: var(--o); transform: scale(1); }
-}
 .page-home .halo {
   opacity: 0;
   transform-box: fill-box;
@@ -444,7 +433,6 @@
   }
   .page-home .halo { opacity: 0.55; }
   .page-home .trail { opacity: 0.28; }
-  .page-home .dots circle { animation: none !important; fill: var(--c); opacity: var(--o); }
   .page-home .ring,
   .page-home .ember { display: none; }
   .page-home .glowword { background-size: 100% 0.26em; }

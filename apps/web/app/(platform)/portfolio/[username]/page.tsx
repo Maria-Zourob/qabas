@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPortfolio } from "@/lib/platform/data";
+import { getPortfolio, getPortfolioViewer } from "@/lib/platform/data";
 import { FlipBook } from "./flip-book";
 import "./book.css";
 import "./flip-book.css";
@@ -9,20 +9,23 @@ type Props = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPortfolio((await params).username);
-  return { title: p ? `ملف إنجاز ${p.first_name}` : "ملف إنجاز" };
+  if (!p) return { title: "ملف إنجاز" };
+  const description = `${p.items.length ? `${p.items.length} ألعاب بناها ${p.first_name}` : `رحلة ${p.first_name}`} في البرنامج الأول من قبس — افتح الكتاب وجرّبها.`;
+  return { title: `ملف إنجاز ${p.first_name}`, description, openGraph: { title: `ملف إنجاز ${p.first_name} · قبس`, description } };
 }
 
 const ar = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) : "";
 
 export default async function PortfolioPage({ params }: Props) {
-  const p = await getPortfolio((await params).username);
+  const username = (await params).username;
+  const [p, viewer] = await Promise.all([getPortfolio(username), getPortfolioViewer(username)]);
   if (!p) notFound();
 
   return (
     <>
       {/* على الشاشة: كتاب يتقلّب */}
-      <FlipBook p={p} />
+      <FlipBook p={p} backHref={viewer.backHref} shareable={viewer.isPublic} />
 
       {/* للطباعة / PDF فقط: نفس المحتوى صفحات A4 مرتبة */}
     <div className="book-wrap print-only" dir="rtl">

@@ -153,13 +153,20 @@ export function StudentHome({
         </Link>
       </section>
 
+      <ShareCard me={me} />
+
       {current && (
         <section className="pf-card">
           <h2>
             مهمة الأسبوع {current.number}: {current.title}
           </h2>
           <p style={{ margin: "0 0 6px", lineHeight: 1.9 }}>{current.summary}</p>
-          <p style={{ margin: "0 0 18px", lineHeight: 1.9, fontWeight: 700 }}>المطلوب: {current.task}</p>
+          {current.task && <p style={{ margin: "0 0 18px", lineHeight: 1.9, fontWeight: 700 }}>المطلوب: {current.task}</p>}
+          {current.video_url && (
+            <a href={current.video_url} target="_blank" rel="noreferrer" className="pf-btn sm" style={{ marginBottom: 18, alignSelf: "flex-start", display: "inline-flex" }}>
+              ▶ شاهد فيديو الشرح
+            </a>
+          )}
           {currentSub?.status === "needs_changes" && !sent && (
             <div className="pf-note">
               <b>ملاحظة المرشد:</b> {currentSub.mentor_feedback}
@@ -226,5 +233,43 @@ export function StudentHome({
         </ul>
       </section>
     </>
+  );
+}
+
+function ShareCard({ me }: { me: Person }) {
+  const [copied, setCopied] = useState(false);
+  if (!me.username) return null;
+  if (!me.public_portfolio)
+    return (
+      <div className="pf-note" style={{ margin: 0 }}>
+        ملف إنجازك خاص الآن، يراه أنت ومرشدك فقط. بعد موافقة ولي أمرك تقدر الإدارة تنشره، وتشاركه مع أهلك وأصحابك.
+      </div>
+    );
+  const url = typeof window !== "undefined" ? `${window.location.origin}/portfolio/${me.username}` : `/portfolio/${me.username}`;
+  const msg = `هذا ملف إنجازي في قبس، فيه الألعاب اللي بنيتها 🎮\n${url}`;
+  return (
+    <section className="pf-card st-share">
+      <div>
+        <b>ملف إنجازك منشور ✨</b>
+        <p className="pf-muted" style={{ margin: "4px 0 0" }}>
+          شاركه مع أهلك وأصحابك.
+        </p>
+      </div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          className="pf-btn sm"
+          onClick={() => {
+            navigator.clipboard?.writeText(url);
+            setCopied(true);
+          }}
+        >
+          {copied ? "نُسخ ✓" : "نسخ الرابط"}
+        </button>
+        <a className="pf-btn sm flame" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer">
+          واتساب
+        </a>
+      </div>
+    </section>
   );
 }

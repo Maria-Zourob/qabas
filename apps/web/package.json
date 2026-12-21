@@ -16,6 +16,8 @@
     "@qabas/tokens": "workspace:*",
     "@supabase/ssr": "^0.5",
     "@supabase/supabase-js": "^2.47",
+    "@vercel/analytics": "^1",
+    "@vercel/speed-insights": "^1",
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

@@ -81,6 +81,16 @@ export const reviewSchema = z.object({
   feedback: z.string().trim().min(2, "اكتب ملاحظة").max(1000),
 });
 
+export const weekSchema = z.object({
+  id: z.string().optional(),
+  number: z.coerce.number().int().min(1, "رقم الأسبوع من 1").max(52),
+  title: z.string().trim().min(2, "اكتب عنوانًا للأسبوع").max(80),
+  summary: z.string().trim().max(300).optional().or(z.literal("")),
+  task: z.string().trim().max(600).optional().or(z.literal("")),
+  videoUrl: z.string().trim().url("رابط الفيديو غير صحيح").optional().or(z.literal("")),
+  published: z.boolean().default(false),
+});
+
 export const profileUpdateSchema = z.object({
   fullName: name.optional(),
   bio: z.string().trim().max(300).optional(),
@@ -93,4 +103,5 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type ApproveApplicationInput = z.infer<typeof approveApplicationSchema>;
 export type SubmissionInput = z.infer<typeof submissionSchema>;
 export type ReviewInput = z.infer<typeof reviewSchema>;
+export type WeekInput = z.infer<typeof weekSchema>;
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;

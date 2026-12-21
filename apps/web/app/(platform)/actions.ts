@@ -4,7 +4,7 @@
 // - الوضع الحقيقي: تستدعي @qabas/api بجلسة المستخدم، وRLS في القاعدة هي الحارس الحقيقي.
 // كل دالة ترجع { ok: true, ... } أو { ok: false, error } — ولا ترمي أخطاء للواجهة.
 import * as api from "@qabas/api";
-import { approveApplicationSchema, reviewSchema, submissionSchema, type ApplicationStatus } from "@qabas/shared";
+import { approveApplicationSchema, reviewSchema, submissionSchema, weekSchema, type ApplicationStatus } from "@qabas/shared";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
@@ -195,6 +195,70 @@ export async function uploadAvatarAction(form: FormData): Promise<Result> {
   try {
     const { db } = await requireRole(["admin", "mentor", "student"]);
     await api.uploadAvatar(db, file);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ الأسابيع ------------------------------ */
+
+export async function saveWeekAction(input: {
+  id?: string;
+  number: number;
+  title: string;
+  summary: string;
+  task: string;
+  videoUrl: string;
+  published: boolean;
+}): Promise<Result<{ id: string }>> {
+  const v = weekSchema.safeParse(input);
+  if (!v.success) return { ok: false, error: v.error.issues[0]?.message ?? "تأكد من البيانات" };
+  if (DEMO) return { ok: true, id: input.id ?? `w-new-${Date.now()}` };
+  try {
+    const { db } = await requireRole(["admin"]);
+    const w = await api.saveWeek(db, v.data);
+    revalidatePath("/", "layout");
+    return { ok: true, id: w.id };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    return msg.includes("duplicate") ? { ok: false, error: "رقم الأسبوع موجود من قبل" } : fail(e);
+  }
+}
+
+export async function setWeekPublishedAction(id: string, published: boolean): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.setWeekPublished(db, id, published);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function deleteWeekAction(id: string): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.deleteWeek(db, id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ مشاركة ملف الإنجاز ------------------------------ */
+
+/** إظهار ملف الطالب للعامة — فقط بعد موافقة ولي الأمر */
+export async function setPortfolioPublicAction(studentId: string, isPublic: boolean): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.adminUpdateProfile(db, studentId, { public_portfolio: isPublic });
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (e) {

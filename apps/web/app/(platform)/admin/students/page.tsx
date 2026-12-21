@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar, PageHead, PlatformShell } from "@/components/platform/shell";
+import { PublicToggle } from "./public-toggle";
 import { getDashboardStats, listGroups, listMentors, listStudents, listSubmissionsFor, listWeeks, getCurrentUser } from "@/lib/platform/data";
 
 export const metadata: Metadata = { title: "الطلاب والمجموعات" };
@@ -25,9 +26,16 @@ export default async function StudentsPage() {
       counts={{ applications: stats.newApplications, messages: stats.unreadMessages }}
     >
       <PageHead title="الطلاب والمجموعات" text={`${students.length} طلاب في ${groups.length} مجموعات · ${published} أسابيع منشورة`} />
-      {groups.map((g) => {
+      {[
+        ...groups,
+        // الطلاب غير المربوطين بمجموعة (مثلًا: قُبلوا بدون اختيار مجموعة)
+        ...(students.some((s) => !groups.some((g) => g.id === s.group_id))
+          ? [{ id: "__none", name: "بدون مجموعة", mentor_id: null, created_at: "" }]
+          : []),
+      ].map((g) => {
         const mentor = mentors.find((m) => m.id === g.mentor_id);
-        const members = students.filter((s) => s.group_id === g.id);
+        const members =
+          g.id === "__none" ? students.filter((s) => !groups.some((x) => x.id === s.group_id)) : students.filter((s) => s.group_id === g.id);
         return (
           <section key={g.id} className="pf-card">
             <h2>
@@ -45,6 +53,7 @@ export default async function StudentsPage() {
                     <th>الصف</th>
                     <th>التقدّم</th>
                     <th>ملف الإنجاز</th>
+                    <th>نشر للعامة</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -77,6 +86,9 @@ export default async function StudentsPage() {
                           <Link className="pf-btn sm" href={`/portfolio/${s.username}`}>
                             عرض
                           </Link>
+                        </td>
+                        <td>
+                          <PublicToggle studentId={s.id} name={s.full_name} initial={s.public_portfolio} />
                         </td>
                       </tr>
                     );

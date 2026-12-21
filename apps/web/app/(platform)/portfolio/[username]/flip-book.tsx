@@ -213,9 +213,36 @@ function BackCover() {
   );
 }
 
+/* ------------------------------ المشاركة ------------------------------ */
+
+function ShareButton({ name }: { name: string }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const url = window.location.href.split("#")[0];
+    const text = `ملف إنجاز ${name} في قبس — ألعاب بناها بنفسه`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: text, text, url });
+        return;
+      } catch {
+        // ألغى المشاركة — لا شيء
+        return;
+      }
+    }
+    await navigator.clipboard?.writeText(url);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+  return (
+    <button type="button" className="fb-share" onClick={share}>
+      {copied ? "نُسخ الرابط ✓" : "مشاركة"}
+    </button>
+  );
+}
+
 /* ------------------------------ الكتاب ------------------------------ */
 
-export function FlipBook({ p }: { p: Data }) {
+export function FlipBook({ p, backHref, shareable }: { p: Data; backHref: string; shareable: boolean }) {
   const [spread, setSpread] = useState(0); // 0 = مغلق
   const [page, setPage] = useState(0); // للجوال: رقم الصفحة الظاهرة
   const [narrow, setNarrow] = useState(false);
@@ -308,12 +335,15 @@ export function FlipBook({ p }: { p: Data }) {
       <div className="fb-glow" aria-hidden="true" />
 
       <div className="fb-top">
-        <Link href="/student" className="fb-link">
-          → رجوع
+        <Link href={backHref} className="fb-link">
+          {backHref === "/" ? "→ موقع قبس" : "→ رجوع"}
         </Link>
-        <button type="button" className="fb-pdf" onClick={() => window.print()}>
-          تحميل PDF
-        </button>
+        <div className="fb-top-actions">
+          {shareable && <ShareButton name={p.first_name} />}
+          <button type="button" className="fb-pdf" onClick={() => window.print()}>
+            تحميل PDF
+          </button>
+        </div>
       </div>
 
       {narrow ? (

@@ -9,6 +9,8 @@ import "@fontsource/tajawal/400.css";
 import "@fontsource/tajawal/500.css";
 import "@fontsource/tajawal/700.css";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Reveal } from "@/components/reveal";
 
 export const metadata: Metadata = {
@@ -29,6 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Reveal />
+        {/* إحصائيات Vercel: بدون كوكيز. تُفعَّل من لوحة Vercel ← Analytics / Speed Insights */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

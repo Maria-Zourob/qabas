@@ -7,7 +7,7 @@
 // هذا الرابط نفسه (/api/forms) سيستخدمه تطبيق الجوال لاحقًا.
 import { formSubmissionSchema, type SenderType } from "@qabas/shared";
 import { NextResponse } from "next/server";
-import { emailTemplate, sendEmail } from "@/lib/forms/email";
+import { emailTemplate, sendEmail, waHref } from "@/lib/forms/email";
 import { allow } from "@/lib/forms/rate-limit";
 import { insertRow } from "@/lib/forms/store";
 
@@ -68,7 +68,9 @@ export async function POST(req: Request) {
           "جوال ولي الأمر": data.guardianPhone,
           "جوال في البيت": data.hasPhoneAtHome ? "نعم" : "لا",
           ملاحظات: data.notes,
-        }),
+        }, [
+          { label: "واتساب ولي الأمر", href: waHref(data.guardianPhone, `مرحبًا ${data.guardianName}، معك فريق قبس بخصوص تسجيل ${data.studentName} 🌟`), primary: true },
+        ]),
       });
     } else {
       const who = WHO[data.who];
@@ -89,7 +91,11 @@ export async function POST(req: Request) {
           الصفة: who.label,
           [isEmail ? "الإيميل" : "واتساب"]: data.reach,
           الرسالة: data.body,
-        }),
+        }, [
+          isEmail
+            ? { label: "رد بالإيميل", href: `mailto:${data.reach}?subject=${encodeURIComponent("ردّ من فريق قبس")}`, primary: true }
+            : { label: "رد على واتساب", href: waHref(data.reach, `مرحبًا ${data.name}، معك فريق قبس 🌟`), primary: true },
+        ]),
       });
     }
 

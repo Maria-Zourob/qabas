@@ -74,6 +74,14 @@ export async function listMentors(): Promise<Person[]> {
   return api.listProfiles(await db(), { role: "mentor" });
 }
 
+/** عدد التسليمات لكل أسبوع (لصفحة الأسابيع: لا نسمح بحذف أسبوع فيه تسليمات) */
+export async function weekSubmissionCounts(): Promise<Record<string, number>> {
+  const ids = DEMO
+    ? mockSubmissions.map((s) => s.week_id)
+    : (((await (await db()).from("submissions").select("week_id")).data ?? []) as { week_id: string }[]).map((r) => r.week_id);
+  return ids.reduce<Record<string, number>>((acc, id) => ((acc[id] = (acc[id] ?? 0) + 1), acc), {});
+}
+
 /* ------------------------------ التسليمات ------------------------------ */
 
 const SUB_SELECT = "*, week:weeks(*)";
@@ -143,6 +151,25 @@ export async function listStudentsForMentor(mentorId: string): Promise<Person[]>
 }
 
 /* ------------------------------ ملف الإنجاز ------------------------------ */
+
+const HOME = { admin: "/admin", mentor: "/mentor", student: "/student" } as const;
+
+/** من يشاهد الملف؟ (لزر الرجوع) وهل الملف عام؟ (لزر المشاركة) */
+export async function getPortfolioViewer(username: string): Promise<{ backHref: string; isPublic: boolean; isOwner: boolean }> {
+  if (DEMO) {
+    const st = mockProfiles.find((p) => p.username === username);
+    return { backHref: "/student", isPublic: !!st?.public_portfolio, isOwner: username === demoUsers.student };
+  }
+  const client = await db();
+  const me = await api.getMyProfile(client).catch(() => null);
+  const { data } = await client.from("profiles").select("public_portfolio").eq("username", username).maybeSingle();
+  return {
+    backHref: me ? HOME[me.role] : "/",
+    // الزائر لا يقرأ جدول profiles؛ ووصوله للملف أصلًا يعني أنه عام
+    isPublic: data ? !!data.public_portfolio : true,
+    isOwner: me?.username === username,
+  };
+}
 
 export async function getPortfolio(username: string): Promise<(Portfolio & { group?: string }) | null> {
   if (!DEMO) {

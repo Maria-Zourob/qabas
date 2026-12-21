@@ -18,6 +18,7 @@ export function PhotoSlot({
   className,
   focus = "center",
   sizes,
+  priority,
 }: {
   id?: string;
   label: string;
@@ -28,6 +29,8 @@ export function PhotoSlot({
   focus?: string;
   /** عرض الصورة المتوقع على الشاشة، حتى يختار Vercel الحجم المناسب */
   sizes?: string;
+  /** صورة أعلى الصفحة (الهيرو): تُحمّل فورًا بدل التحميل الكسول */
+  priority?: boolean;
 }) {
   const file = src || (id ? PHOTOS[id]?.src : "");
   const alt = label.replace(/^صورة:?\s*/, "");
@@ -59,6 +62,7 @@ export function PhotoSlot({
             (className?.includes("portrait") ? "(max-width: 900px) 50vw, 300px" : "(max-width: 900px) 100vw, 50vw")
           }
           quality={78}
+          priority={priority}
           style={{
             objectFit: isLogo ? "contain" : "cover",
             objectPosition: entry?.focus ?? focus,
