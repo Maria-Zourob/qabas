@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar, PageHead, PlatformShell } from "@/components/platform/shell";
-import { getDashboardStats, listGroups, listMentors, listStudents, listSubmissionsFor, listWeeks } from "@/lib/platform/data";
+import { getDashboardStats, listGroups, listMentors, listStudents, listSubmissionsFor, listWeeks, getCurrentUser } from "@/lib/platform/data";
 
 export const metadata: Metadata = { title: "الطلاب والمجموعات" };
 
 export default async function StudentsPage() {
+  const me = await getCurrentUser("admin");
   const [students, groups, mentors, weeks, stats] = await Promise.all([
     listStudents(),
     listGroups(),
@@ -20,7 +21,7 @@ export default async function StudentsPage() {
     <PlatformShell
       role="admin"
       active="students"
-      user={{ name: "ماريا زعرب" }}
+      user={{ name: me?.full_name ?? "", avatar: me?.avatar_url }}
       counts={{ applications: stats.newApplications, messages: stats.unreadMessages }}
     >
       <PageHead title="الطلاب والمجموعات" text={`${students.length} طلاب في ${groups.length} مجموعات · ${published} أسابيع منشورة`} />
@@ -54,7 +55,7 @@ export default async function StudentsPage() {
                       <tr key={s.id}>
                         <td>
                           <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <Avatar name={s.full_name} size={32} />
+                            <Avatar name={s.full_name} src={s.avatar_url} size={32} />
                             <b>{s.full_name}</b>
                           </span>
                         </td>

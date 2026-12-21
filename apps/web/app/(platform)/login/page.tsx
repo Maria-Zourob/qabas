@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { DEMO } from "@/lib/platform/env";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "تسجيل الدخول" };
@@ -19,7 +21,9 @@ export default function LoginPage() {
         </div>
       </section>
       <section className="login-form-side">
-        <LoginForm />
+        <Suspense>
+          <LoginForm demo={DEMO} />
+        </Suspense>
       </section>
     </div>
   );

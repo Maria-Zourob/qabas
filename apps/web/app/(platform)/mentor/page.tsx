@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Avatar, PageHead, PlatformShell } from "@/components/platform/shell";
-import { listGroups, listStudentsForMentor, listSubmissionsForMentor, listWeeks } from "@/lib/platform/data";
+import { getCurrentUser, listGroups, listStudentsForMentor, listSubmissionsForMentor, listWeeks } from "@/lib/platform/data";
 import { ReviewBoard } from "./review";
 
 export const metadata: Metadata = { title: "لوحة المرشد" };
 
-const MENTOR_ID = "u-m1"; // الوضع التجريبي: عبد الرحمن. لاحقًا: من جلسة الدخول
-
 export default async function MentorPage() {
+  const me = (await getCurrentUser("mentor"))!; // الـ middleware يضمن وجود الجلسة في الوضع الحقيقي
+  const MENTOR_ID = me.id;
   const [students, subs, weeks, groups] = await Promise.all([
     listStudentsForMentor(MENTOR_ID),
     listSubmissionsForMentor(MENTOR_ID),
@@ -19,8 +19,8 @@ export default async function MentorPage() {
   const pending = subs.filter((s) => s.status === "submitted").length;
 
   return (
-    <PlatformShell role="mentor" active="home" user={{ name: "عبد الرحمن شعت" }} counts={{ review: pending }}>
-      <PageHead title={`مجموعتك: ${group?.name ?? ""}`} text={`${students.length} طلاب · ${pending} تسليمات بانتظار مراجعتك`} />
+    <PlatformShell role="mentor" active="home" user={{ name: me.full_name, avatar: me.avatar_url }} counts={{ review: pending }}>
+      <PageHead title={group ? `مجموعتك: ${group.name}` : "لم تُربط بمجموعة بعد"} text={`${students.length} طلاب · ${pending} تسليمات بانتظار مراجعتك`} />
 
       <section className="pf-card">
         <h2>تقدّم الطلاب أسبوعًا بأسبوع</h2>
@@ -41,7 +41,7 @@ export default async function MentorPage() {
                 <tr key={st.id}>
                   <td>
                     <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <Avatar name={st.full_name} size={30} />
+                      <Avatar name={st.full_name} src={st.avatar_url} size={30} />
                       <b>{st.full_name}</b>
                     </span>
                   </td>

@@ -1,13 +1,13 @@
 "use client";
-// صفحة الدخول. الآن (الوضع التجريبي): أي كلمة سر تُقبل، والتوجيه حسب اسم المستخدم.
-// لاحقًا: signIn من @qabas/api (Supabase) — نفس الشكل، يتغيّر onSubmit فقط.
+// صفحة الدخول: loginAction في actions.ts.
+// الوضع التجريبي: أي كلمة سر تُقبل والتوجيه حسب اسم المستخدم. الوضع الحقيقي: Supabase Auth.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { loginAction } from "@/app/(platform)/actions";
 
-const DEMO_ROUTES: Record<string, string> = { maria: "/admin", abdulrahman: "/mentor", "sara.a": "/mentor" };
-
-export function LoginForm() {
+export function LoginForm({ demo }: { demo: boolean }) {
+  const next = useSearchParams().get("next") ?? undefined;
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +22,15 @@ export function LoginForm() {
     if (password.length < 6) return setError("كلمة السر قصيرة.");
     setError("");
     setPending(true);
-    setTimeout(() => router.push(DEMO_ROUTES[u] ?? "/student"), 500);
+    loginAction(u, password, next).then((r) => {
+      if (r.ok) {
+        router.replace(r.to);
+        router.refresh();
+      } else {
+        setPending(false);
+        setError(r.error);
+      }
+    });
   }
 
   return (
@@ -74,6 +82,7 @@ export function LoginForm() {
           نسيت كلمة السر؟ تواصل مع مرشدك أو مع فريق قبس على واتساب.
         </p>
       </form>
+      {demo && (
       <div className="login-demo">
         <span>معاينة سريعة (وضع تجريبي):</span>
         <div className="pf-chips">
@@ -83,6 +92,7 @@ export function LoginForm() {
           <Link href="/portfolio/sara" className="pf-btn sm">ملف إنجاز</Link>
         </div>
       </div>
+      )}
     </div>
   );
 }

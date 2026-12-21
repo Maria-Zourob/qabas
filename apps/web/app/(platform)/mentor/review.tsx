@@ -1,6 +1,7 @@
 "use client";
-// مراجعة التسليمات. لاحقًا: reviewSubmission من @qabas/api
+// مراجعة التسليمات (reviewSubmissionAction في actions.ts)
 import { useState } from "react";
+import { reviewSubmissionAction } from "@/app/(platform)/actions";
 import { Avatar, Badge, fmtDate } from "@/components/platform/shell";
 import type { SubmissionForReview } from "@/lib/platform/data";
 
@@ -13,7 +14,14 @@ export function ReviewBoard({ initial }: { initial: SubmissionForReview[] }) {
     .filter((s) => tab === "all" || s.status === "submitted")
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
-  function decide(id: string, status: "reviewed" | "needs_changes") {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function decide(id: string, status: "reviewed" | "needs_changes") {
+    setBusy(true);
+    setErr("");
+    const r = await reviewSubmissionAction(id, status, feedback);
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
     setRows((rs) => rs.map((s) => (s.id === id ? { ...s, status, mentor_feedback: feedback, reviewed_at: new Date().toISOString() } : s)));
     setOpenId(null);
     setFeedback("");
@@ -38,7 +46,7 @@ export function ReviewBoard({ initial }: { initial: SubmissionForReview[] }) {
           return (
             <li key={s.id} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                <Avatar name={s.student.full_name} size={36} />
+                <Avatar name={s.student.full_name} src={s.student.avatar_url} size={36} />
                 <div style={{ flex: 1, minWidth: 160 }}>
                   <b>{s.title}</b>
                   <div className="pf-muted">
@@ -61,6 +69,9 @@ export function ReviewBoard({ initial }: { initial: SubmissionForReview[] }) {
               {open && (
                 <div className="pf-review">
                   {s.description && <p style={{ margin: 0, lineHeight: 1.8 }}>{s.description}</p>}
+                  {s.cover_url && (
+                    <img src={s.cover_url} alt={`صورة من لعبة ${s.title}`} style={{ width: "100%", maxWidth: 420, borderRadius: 12, display: "block" }} />
+                  )}
                   {s.game_url && (
                     <a href={s.game_url} target="_blank" rel="noreferrer" className="pf-btn sm" style={{ alignSelf: "flex-start" }}>
                       افتح اللعبة ↗
@@ -76,11 +87,16 @@ export function ReviewBoard({ initial }: { initial: SubmissionForReview[] }) {
                       placeholder="ابدأ بما أعجبك، ثم اقترح خطوة واحدة للتحسين."
                     />
                   </label>
+                  {err && (
+                    <p role="alert" style={{ margin: 0, color: "#B42318", fontSize: 14 }}>
+                      {err}
+                    </p>
+                  )}
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <button className="pf-btn primary" type="button" disabled={!feedback.trim()} onClick={() => decide(s.id, "reviewed")}>
+                    <button className="pf-btn primary" type="button" disabled={!feedback.trim() || busy} onClick={() => decide(s.id, "reviewed")}>
                       تمت المراجعة ✓
                     </button>
-                    <button className="pf-btn" type="button" disabled={!feedback.trim()} onClick={() => decide(s.id, "needs_changes")}>
+                    <button className="pf-btn" type="button" disabled={!feedback.trim() || busy} onClick={() => decide(s.id, "needs_changes")}>
                       يحتاج تعديل
                     </button>
                   </div>

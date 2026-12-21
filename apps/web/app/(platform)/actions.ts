@@ -1,0 +1,203 @@
+"use server";
+// كل عمليات الكتابة في المنصة تمرّ من هنا (Server Actions).
+// - الوضع التجريبي: ترجع نجاحًا بدون حفظ، والواجهة تحدّث نفسها محليًا.
+// - الوضع الحقيقي: تستدعي @qabas/api بجلسة المستخدم، وRLS في القاعدة هي الحارس الحقيقي.
+// كل دالة ترجع { ok: true, ... } أو { ok: false, error } — ولا ترمي أخطاء للواجهة.
+import * as api from "@qabas/api";
+import { approveApplicationSchema, reviewSchema, submissionSchema, type ApplicationStatus } from "@qabas/shared";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+
+const fail = (e: unknown): { ok: false; error: string } => ({
+  ok: false,
+  error: e instanceof Error && e.message ? e.message : "صار خطأ، جرّب مرة ثانية",
+});
+
+async function requireRole(roles: ("admin" | "mentor" | "student")[]) {
+  const db = await createClient();
+  const me = await api.getMyProfile(db);
+  if (!me || !roles.includes(me.role)) throw new Error("ليست لديك صلاحية لهذه العملية");
+  return { db, me };
+}
+
+const HOME: Record<string, string> = { admin: "/admin", mentor: "/mentor", student: "/student" };
+const DEMO_HOME: Record<string, string> = { maria: "/admin", abdulrahman: "/mentor", "sara.a": "/mentor" };
+
+/* ------------------------------ الدخول ------------------------------ */
+
+export async function loginAction(username: string, password: string, next?: string): Promise<Result<{ to: string }>> {
+  const u = username.trim().toLowerCase();
+  if (DEMO) return { ok: true, to: DEMO_HOME[u] ?? "/student" };
+  try {
+    const db = await createClient();
+    await api.signIn(db, { username: u, password }, INTERNAL_EMAIL_DOMAIN);
+    const me = await api.getMyProfile(db);
+    const home = HOME[me?.role ?? "student"];
+    // next فقط إذا كان مسارًا داخليًا يخص نفس الدور
+    const to = next && next.startsWith(home) ? next : home;
+    return { ok: true, to };
+  } catch {
+    return { ok: false, error: "اسم المستخدم أو كلمة السر غير صحيحة" };
+  }
+}
+
+export async function logoutAction() {
+  if (!DEMO) await api.signOut(await createClient());
+  redirect("/login");
+}
+
+export async function changePasswordAction(password: string): Promise<Result> {
+  if (password.length < 8) return { ok: false, error: "كلمة السر لازم تكون 8 أحرف على الأقل" };
+  if (DEMO) return { ok: true };
+  try {
+    const db = await createClient();
+    const { error } = await db.auth.updateUser({ password, data: { must_change_password: false } });
+    if (error) throw new Error(error.message);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ الإدارة ------------------------------ */
+
+export async function setApplicationStatusAction(id: string, status: Exclude<ApplicationStatus, "accepted">): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.setApplicationStatus(db, id, status);
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// كلمة سر سهلة القراءة على الجوال: كلمة + 4 أرقام
+function tempPassword() {
+  const words = ["qabas", "shoala", "nour", "fikra", "lueba", "najma", "sahm", "qamar"];
+  const n = crypto.getRandomValues(new Uint32Array(2));
+  return `${words[n[0] % words.length]}${1000 + (n[1] % 9000)}`;
+}
+
+/** قبول طلب = إنشاء حساب الطالب. كلمة السر ترجع مرة واحدة ولا تُحفظ في أي مكان */
+export async function approveApplicationAction(input: {
+  applicationId: string;
+  username: string;
+  groupId?: string;
+}): Promise<Result<{ username: string; password: string }>> {
+  const password = tempPassword();
+  const badName = { ok: false as const, error: "اسم المستخدم: حروف إنجليزية صغيرة وأرقام فقط (3–30)" };
+  if (DEMO) return /^[a-z0-9_.]{3,30}$/.test(input.username) ? { ok: true, username: input.username, password } : badName;
+  const parsed = approveApplicationSchema.safeParse(input);
+  if (!parsed.success) return badName;
+  const { applicationId, username, groupId } = parsed.data;
+
+  try {
+    const { me } = await requireRole(["admin"]); // التحقق من الجلسة، وليس من المدخلات
+    const admin = createAdminClient();
+
+    const { data: app } = await admin.from("applications").select("*").eq("id", applicationId).single();
+    if (!app) return { ok: false, error: "الطلب غير موجود" };
+    if (app.student_id) return { ok: false, error: "هذا الطلب مقبول من قبل" };
+    const { data: taken } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
+    if (taken) return { ok: false, error: "اسم المستخدم مستخدم، اختاري غيره" };
+
+    // trigger handle_new_user ينشئ الـ profile تلقائيًا من user_metadata
+    const { data: created, error } = await admin.auth.admin.createUser({
+      email: `${username}@${INTERNAL_EMAIL_DOMAIN}`,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: app.student_name, username, must_change_password: true },
+    });
+    if (error || !created.user) return { ok: false, error: error?.message ?? "تعذّر إنشاء الحساب" };
+
+    const studentId = created.user.id;
+    await admin.from("profiles").update({ grade: app.grade, area: app.area, group_id: groupId ?? null }).eq("id", studentId);
+    await admin.from("applications").update({ status: "accepted", student_id: studentId, handled_by: me.id }).eq("id", applicationId);
+    revalidatePath("/admin", "layout");
+    return { ok: true, username, password };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function markMessageReadAction(id: string, isRead: boolean): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    await api.markMessageRead(db, id, isRead);
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ المرشد ------------------------------ */
+
+export async function reviewSubmissionAction(
+  submissionId: string,
+  status: "reviewed" | "needs_changes",
+  feedback: string,
+): Promise<Result> {
+  if (feedback.trim().length < 2) return { ok: false, error: "اكتب ملاحظة للطالب أولًا" };
+  if (DEMO) return { ok: true };
+  const v = reviewSchema.safeParse({ submissionId, status, feedback });
+  if (!v.success) return { ok: false, error: "تأكد من البيانات" };
+  try {
+    const { db } = await requireRole(["admin", "mentor"]);
+    await api.reviewSubmission(db, v.data);
+    revalidatePath("/mentor");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ الطالب ------------------------------ */
+
+export async function saveSubmissionAction(form: FormData): Promise<Result> {
+  const title = String(form.get("title") ?? "").trim();
+  const url = String(form.get("gameUrl") ?? "").trim();
+  if (title.length < 2) return { ok: false, error: "اكتب اسم اللعبة" };
+  if (url && !/^https?:\/\/\S+\.\S+/.test(url)) return { ok: false, error: "الرابط يجب أن يبدأ بـ https://" };
+  if (DEMO) return { ok: true };
+  const v = submissionSchema.safeParse({
+    weekId: form.get("weekId"),
+    title: form.get("title"),
+    gameUrl: form.get("gameUrl") || "",
+    description: form.get("description") || "",
+  });
+  if (!v.success) return { ok: false, error: v.error.issues[0]?.message ?? "تأكد من البيانات" };
+  try {
+    const { db } = await requireRole(["student"]);
+    const cover = form.get("cover");
+    await api.saveSubmission(db, v.data, cover instanceof Blob && cover.size ? cover : undefined);
+    revalidatePath("/student");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function uploadAvatarAction(form: FormData): Promise<Result> {
+  const file = form.get("avatar");
+  if (!(file instanceof Blob) || !file.size) return { ok: false, error: "اختر صورة" };
+  if (file.size > 1_000_000) return { ok: false, error: "الصورة كبيرة، جرّب صورة أصغر" };
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin", "mentor", "student"]);
+    await api.uploadAvatar(db, file);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}

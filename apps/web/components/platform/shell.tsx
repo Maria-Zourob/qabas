@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DEMO } from "@/lib/platform/data";
+import { logoutAction } from "@/app/(platform)/actions";
+import { DEMO } from "@/lib/platform/env";
 
 type Role = "admin" | "mentor" | "student";
 
@@ -18,6 +19,7 @@ const ICONS = {
   review: I(<><path d="M5 4h10l4 4v12H5z" /><path d="M9 13l2 2 4-4" /></>),
   book: I(<><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M8 7h7" /></>),
   week: I(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  key: I(<><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M15 8l2 2" /></>),
 };
 
 const NAV: Record<Role, { href: string; label: string; icon: ReactNode; key: string }[]> = {
@@ -33,9 +35,10 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode; key: str
   ],
   student: [
     { key: "home", href: "/student", label: "رحلتي", icon: ICONS.week },
-    { key: "portfolio", href: "/portfolio/sara", label: "ملف إنجازي", icon: ICONS.book },
+    { key: "portfolio", href: "/portfolio/", label: "ملف إنجازي", icon: ICONS.book },
   ],
 };
+const ACCOUNT = { key: "account", href: "/account", label: "حسابي", icon: ICONS.key };
 
 const ROLE_LABEL: Record<Role, string> = { admin: "الإدارة", mentor: "مرشد", student: "طالب" };
 
@@ -56,7 +59,7 @@ export function PlatformShell({
 }: {
   role: Role;
   active: string;
-  user: { name: string; avatar?: string | null };
+  user: { name: string; avatar?: string | null; username?: string | null };
   counts?: Record<string, number>;
   children: ReactNode;
 }) {
@@ -71,8 +74,8 @@ export function PlatformShell({
           </span>
         </Link>
         <nav className="pf-nav" aria-label="قائمة المنصة">
-          {NAV[role].map((n) => (
-            <Link key={n.key} href={n.href} aria-current={n.key === active ? "page" : undefined}>
+          {[...NAV[role], ACCOUNT].map((n) => (
+            <Link key={n.key} href={n.key === "portfolio" ? `/portfolio/${user.username ?? ""}` : n.href} aria-current={n.key === active ? "page" : undefined}>
               {n.icon}
               {n.label}
               {counts?.[n.key] ? <span className="count">{counts[n.key]}</span> : null}
@@ -85,14 +88,18 @@ export function PlatformShell({
             <div style={{ fontWeight: 700, fontSize: 14 }}>{user.name}</div>
             <small>{ROLE_LABEL[role]}</small>
           </div>
-          <Link href="/login">خروج</Link>
+          <form action={logoutAction}>
+            <button type="submit" className="pf-logout">
+              خروج
+            </button>
+          </form>
         </div>
       </aside>
       <main className="pf-main">
         {DEMO && (
           <div className="pf-demo" role="note">
             <img src="/brand/flame.svg" alt="" aria-hidden="true" style={{ width: 14, height: "auto" }} />
-            وضع تجريبي: البيانات هنا وهمية للمعاينة فقط، وتُربط بقاعدة البيانات بعد إعداد Supabase.
+            وضع تجريبي: البيانات هنا وهمية للمعاينة فقط، وتصير حقيقية بعد تفعيل المنصة (SETUP.md — الخطوة 7).
           </div>
         )}
         {children}

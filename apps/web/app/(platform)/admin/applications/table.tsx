@@ -1,8 +1,9 @@
 "use client";
 // جدول الطلبات: فلترة، تغيير الحالة، وقبول الطالب (إنشاء حساب + رسالة واتساب جاهزة)
-// الآن التغييرات محلية (وضع تجريبي). لاحقًا: setApplicationStatus / approveApplication من @qabas/api
+// التغييرات تمرّ عبر Server Actions (actions.ts)؛ في الوضع التجريبي لا تُحفظ.
 import { AREAS, type Application, type Group } from "@qabas/shared";
 import { useMemo, useState } from "react";
+import { approveApplicationAction, setApplicationStatusAction } from "@/app/(platform)/actions";
 import { Badge, fmtDate, STATUS_LABEL, waLink } from "@/components/platform/shell";
 
 const FILTERS = ["all", "new", "contacted", "waitlisted", "accepted", "rejected"] as const;
@@ -33,7 +34,17 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
     [rows, filter, area, q],
   );
   const count = (f: string) => (f === "all" ? rows.length : rows.filter((r) => r.status === f).length);
+  const [error, setError] = useState("");
   const update = (id: string, patch: Partial<Application>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  async function changeStatus(r: Application, status: Exclude<Application["status"], "accepted">) {
+    const prev = r.status;
+    update(r.id, { status });
+    const res = await setApplicationStatusAction(r.id, status);
+    if (!res.ok) {
+      update(r.id, { status: prev });
+      setError(res.error);
+    } else setError("");
+  }
 
   function exportCsv() {
     const head = ["الطالب", "الصف", "المنطقة", "ولي الأمر", "الجوال", "جوال في البيت", "الحالة", "التاريخ"];
@@ -72,6 +83,11 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
             </button>
           </div>
         </div>
+        {error && (
+          <p role="alert" className="pf-note" style={{ margin: 0, borderColor: "#B42318" }}>
+            {error}
+          </p>
+        )}
         <div className="pf-table-wrap">
           <table className="pf-table">
             <thead>
@@ -111,7 +127,7 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
                         className="pf-select"
                         value={r.status}
                         aria-label={`حالة طلب ${r.student_name}`}
-                        onChange={(e) => update(r.id, { status: e.target.value as Application["status"] })}
+                        onChange={(e) => changeStatus(r, e.target.value as Exclude<Application["status"], "accepted">)}
                       >
                         {(["new", "contacted", "waitlisted", "rejected"] as const).map((s) => (
                           <option key={s} value={s}>
@@ -143,6 +159,7 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
           onClose={() => setApproving(null)}
           onDone={(username, password) => {
             update(approving.id, { status: "accepted" });
+            setError("");
             setCreated({ app: approving, username, password });
             setApproving(null);
           }}
@@ -166,7 +183,17 @@ function ApproveModal({
 }) {
   const [username, setUsername] = useState(() => suggestUsername(app.student_name));
   const [group, setGroup] = useState(groups[0]?.id ?? "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const valid = /^[a-z0-9_.]{3,30}$/.test(username);
+  async function create() {
+    setBusy(true);
+    setErr("");
+    const r = await approveApplicationAction({ applicationId: app.id, username, groupId: group || undefined });
+    setBusy(false);
+    if (r.ok) onDone(r.username, r.password);
+    else setErr(r.error);
+  }
   return (
     <div className="pf-modal-bg" onClick={onClose}>
       <div className="pf-modal" role="dialog" aria-modal="true" aria-labelledby="approve-title" onClick={(e) => e.stopPropagation()}>
@@ -182,6 +209,7 @@ function ApproveModal({
         <label style={{ display: "flex", flexDirection: "column", gap: 6, fontWeight: 700, fontSize: 14 }}>
           المجموعة
           <select className="pf-input" value={group} onChange={(e) => setGroup(e.target.value)}>
+            <option value="">بدون مجموعة الآن</option>
             {groups.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
@@ -189,17 +217,17 @@ function ApproveModal({
             ))}
           </select>
         </label>
+        {err && (
+          <p role="alert" style={{ margin: 0, color: "#B42318", fontSize: 14 }}>
+            {err}
+          </p>
+        )}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button className="pf-btn ghost" type="button" onClick={onClose}>
             إلغاء
           </button>
-          <button
-            className="pf-btn primary"
-            type="button"
-            disabled={!valid}
-            onClick={() => onDone(username, ["qabas", "nour", "najma", "fikra"][Math.floor(Math.random() * 4)] + Math.floor(1000 + Math.random() * 9000))}
-          >
-            إنشاء الحساب
+          <button className="pf-btn primary" type="button" disabled={!valid || busy} onClick={create}>
+            {busy ? "جارٍ الإنشاء…" : "إنشاء الحساب"}
           </button>
         </div>
       </div>

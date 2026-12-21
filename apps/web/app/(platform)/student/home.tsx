@@ -1,25 +1,37 @@
 "use client";
 // صفحة الطالب: صورته، تقدّمه بالشعلات، مهمة الأسبوع والتسليم، وملاحظات المرشد.
-// لاحقًا: uploadAvatar / submitWork من @qabas/api (الصورة تُضغط هنا قبل الرفع).
-import type { Profile, Week } from "@qabas/shared";
+// الصور تُضغط هنا (WebP صغير) قبل الرفع — مهم لنت غزة.
+import type { Week } from "@qabas/shared";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import { saveSubmissionAction, uploadAvatarAction } from "@/app/(platform)/actions";
 import { Avatar, Badge, fmtDate } from "@/components/platform/shell";
-import type { SubmissionWithWeek } from "@/lib/platform/data";
+import type { Person, SubmissionWithWeek } from "@/lib/platform/data";
 
-async function compressImage(file: File, max = 512): Promise<string> {
+async function compressImage(file: File, max: number): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * scale);
   c.height = Math.round(bmp.height * scale);
   c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.85);
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("compress"))), "image/webp", 0.82));
 }
 
-export function StudentHome({ me, weeks, subs: initial }: { me: Profile; weeks: Week[]; subs: SubmissionWithWeek[] }) {
+export function StudentHome({
+  me,
+  weeks,
+  subs: initial,
+  mustChange,
+}: {
+  me: Person;
+  weeks: Week[];
+  subs: SubmissionWithWeek[];
+  mustChange: boolean;
+}) {
   const [subs, setSubs] = useState(initial);
-  const [avatar, setAvatar] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(me.avatar_url ?? null);
+  const [avatarErr, setAvatarErr] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const done = new Set(subs.filter((s) => s.status === "reviewed").map((s) => s.week_id));
   const current = weeks.find((w) => !subs.some((s) => s.week_id === w.id && s.status !== "needs_changes")) ?? weeks[weeks.length - 1];
@@ -28,39 +40,81 @@ export function StudentHome({ me, weeks, subs: initial }: { me: Profile; weeks: 
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [desc, setDesc] = useState("");
+  const [cover, setCover] = useState<Blob | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const [sent, setSent] = useState(false);
+  const [pending, start] = useTransition();
+
+  async function pickAvatar(f: File) {
+    setAvatarErr("");
+    const blob = await compressImage(f, 400);
+    const prev = avatar;
+    setAvatar(URL.createObjectURL(blob));
+    const fd = new FormData();
+    fd.set("avatar", blob, "avatar.webp");
+    const r = await uploadAvatarAction(fd);
+    if (!r.ok) {
+      setAvatar(prev);
+      setAvatarErr(r.error);
+    }
+  }
+
+  async function pickCover(f: File) {
+    const blob = await compressImage(f, 1200);
+    setCover(blob);
+    setCoverPreview(URL.createObjectURL(blob));
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (title.trim().length < 2) return setErr("اكتب اسمًا للعبتك.");
     if (url && !/^https?:\/\//.test(url)) return setErr("الرابط يجب أن يبدأ بـ https://");
     setErr("");
-    const now = new Date().toISOString();
-    setSubs((ss) => [
-      ...ss.filter((s) => s.week_id !== current.id),
-      {
-        id: "new-" + now,
-        student_id: me.id,
-        week_id: current.id,
-        title,
-        game_url: url || null,
-        description: desc || null,
-        cover_path: null,
-        status: "submitted",
-        mentor_feedback: null,
-        reviewed_by: null,
-        reviewed_at: null,
-        created_at: now,
-        updated_at: now,
-        week: current,
-      },
-    ]);
-    setSent(true);
+    const fd = new FormData();
+    fd.set("weekId", current.id);
+    fd.set("title", title.trim());
+    fd.set("gameUrl", url.trim());
+    fd.set("description", desc.trim());
+    if (cover) fd.set("cover", cover, "cover.webp");
+    start(async () => {
+      const r = await saveSubmissionAction(fd);
+      if (!r.ok) return setErr(r.error);
+      const now = new Date().toISOString();
+      setSubs((ss) => [
+        ...ss.filter((s) => s.week_id !== current.id),
+        {
+          id: "new-" + now,
+          student_id: me.id,
+          week_id: current.id,
+          title,
+          game_url: url || null,
+          description: desc || null,
+          cover_path: null,
+          cover_url: coverPreview,
+          status: "submitted",
+          mentor_feedback: null,
+          reviewed_by: null,
+          reviewed_at: null,
+          created_at: now,
+          updated_at: now,
+          week: current,
+        },
+      ]);
+      setSent(true);
+    });
   }
 
   return (
     <>
+      {mustChange && (
+        <div className="pf-note" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+          <span>كلمة السر الحالية مؤقتة. غيّرها لكلمة تحفظها أنت فقط.</span>
+          <Link href="/account" className="pf-btn sm primary">
+            غيّر كلمة السر
+          </Link>
+        </div>
+      )}
       <section className="pf-card st-hero">
         <button type="button" className="st-avatar" onClick={() => fileRef.current?.click()} aria-label="تغيير الصورة">
           <Avatar name={me.full_name} src={avatar} size={88} />
@@ -73,7 +127,7 @@ export function StudentHome({ me, weeks, subs: initial }: { me: Profile; weeks: 
           hidden
           onChange={async (e) => {
             const f = e.target.files?.[0];
-            if (f) setAvatar(await compressImage(f));
+            if (f) await pickAvatar(f);
           }}
         />
         <div style={{ flex: 1, minWidth: 200 }}>
@@ -89,6 +143,11 @@ export function StudentHome({ me, weeks, subs: initial }: { me: Profile; weeks: 
             ))}
           </div>
         </div>
+        {avatarErr && (
+          <p role="alert" style={{ margin: 0, color: "#B42318", fontSize: 14, flexBasis: "100%" }}>
+            {avatarErr}
+          </p>
+        )}
         <Link href={`/portfolio/${me.username}`} className="pf-btn flame">
           ملف إنجازي ←
         </Link>
@@ -124,9 +183,23 @@ export function StudentHome({ me, weeks, subs: initial }: { me: Profile; weeks: 
                 احكِ لنا عنها
                 <textarea className="pf-textarea" rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="ماذا تفعل لعبتك؟ ما الذي تعلّمته؟" />
               </label>
+              <label className="st-field">
+                صورة من اللعبة (اختياري — تظهر في ملف إنجازك)
+                <span className="st-cover">
+                  {coverPreview ? <img src={coverPreview} alt="" /> : <span>اختر صورة شاشة من لعبتك</span>}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) await pickCover(f);
+                    }}
+                  />
+                </span>
+              </label>
               {err && <p role="alert" style={{ margin: 0, color: "#B42318", fontSize: 14 }}>{err}</p>}
-              <button className="pf-btn primary" type="submit" style={{ justifySelf: "start" }}>
-                سلّم المهمة
+              <button className="pf-btn primary" type="submit" disabled={pending} style={{ justifySelf: "start" }}>
+                {pending ? "جارٍ التسليم…" : "سلّم المهمة"}
               </button>
             </form>
           )}

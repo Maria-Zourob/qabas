@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, fmtDate, PageHead, PlatformShell } from "@/components/platform/shell";
-import { getDashboardStats, listApplications, listMessages, listSubmissionsForMentor } from "@/lib/platform/data";
+import { getDashboardStats, listApplications, listMessages, listPendingReviews, getCurrentUser } from "@/lib/platform/data";
 
 export const metadata: Metadata = { title: "لوحة الإدارة" };
 
 const KIND: Record<string, string> = { contact: "تواصل", join: "انضمام", partner: "شراكة" };
 
 export default async function AdminHome() {
-  const [stats, apps, msgs, reviewsA, reviewsB] = await Promise.all([
+  const me = await getCurrentUser("admin");
+  const [stats, apps, msgs, pending] = await Promise.all([
     getDashboardStats(),
     listApplications(),
     listMessages(),
-    listSubmissionsForMentor("u-m1"),
-    listSubmissionsForMentor("u-m2"),
+    listPendingReviews(),
   ]);
-  const pending = [...reviewsA, ...reviewsB].filter((s) => s.status === "submitted");
   const cards = [
     { label: "طلبات جديدة", value: stats.newApplications, href: "/admin/applications", hot: true },
     { label: "الطلاب", value: stats.students, href: "/admin/students" },
@@ -27,10 +26,10 @@ export default async function AdminHome() {
     <PlatformShell
       role="admin"
       active="home"
-      user={{ name: "ماريا زعرب" }}
+      user={{ name: me?.full_name ?? "", avatar: me?.avatar_url }}
       counts={{ applications: stats.newApplications, messages: stats.unreadMessages }}
     >
-      <PageHead title="صباح الخير يا ماريا" text="هذا ما حدث في قبس مؤخرًا." />
+      <PageHead title={`أهلًا ${me?.full_name.split(" ")[0] ?? ""}`} text="هذا ما حدث في قبس مؤخرًا." />
       <div className="pf-grid pf-stats">
         {cards.map((c) => (
           <Link key={c.label} href={c.href} className={`pf-card pf-stat${c.hot && c.value ? " hot" : ""}`}>

@@ -91,7 +91,8 @@
   color: #6a5a8c;
   font-size: 13px;
 }
-.pf-user a {
+.pf-user a,
+.pf-user .pf-logout {
   margin-inline-start: auto;
   color: #6a5a8c;
   font-size: 13px;
@@ -670,3 +671,22 @@ a.pf-stat:hover {
 
 /* الإطارات والحقول تحسب الحشوة ضمن العرض (لا يوجد preflight في المشروع) */
 .pf-modal-bg, .pf-modal, .pf-input, .pf-select, .pf-textarea, .login-card, .login-card * { box-sizing: border-box; }
+
+.pf-user form { margin-inline-start: auto; }
+.pf-logout { border: 0; background: none; cursor: pointer; font: inherit; padding: 0; }
+
+.st-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1.5px dashed #d6cbe6;
+  border-radius: 14px;
+  background: #faf7fd;
+  color: #8c80a3;
+  font-weight: 500;
+  overflow: hidden;
+  cursor: pointer;
+}
+.st-cover img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+.st-cover input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

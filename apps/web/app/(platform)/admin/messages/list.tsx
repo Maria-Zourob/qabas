@@ -1,6 +1,7 @@
 "use client";
 import type { Message } from "@qabas/shared";
 import { useState } from "react";
+import { markMessageReadAction } from "@/app/(platform)/actions";
 import { fmtDate, waLink } from "@/components/platform/shell";
 
 const KINDS = [
@@ -15,7 +16,12 @@ export function MessagesList({ initial }: { initial: Message[] }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]["v"]>("all");
   const [open, setOpen] = useState<string | null>(null);
   const shown = rows.filter((m) => kind === "all" || m.kind === kind);
-  const toggleRead = (id: string, is_read: boolean) => setRows((rs) => rs.map((m) => (m.id === id ? { ...m, is_read } : m)));
+  const toggleRead = (id: string, is_read: boolean) => {
+    setRows((rs) => rs.map((m) => (m.id === id ? { ...m, is_read } : m)));
+    void markMessageReadAction(id, is_read).then((r) => {
+      if (!r.ok) setRows((rs) => rs.map((m) => (m.id === id ? { ...m, is_read: !is_read } : m)));
+    });
+  };
 
   return (
     <section className="pf-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
