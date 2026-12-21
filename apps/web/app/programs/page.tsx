@@ -7,7 +7,16 @@ import { SiteFooter } from "@/components/site-footer";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content/programs";
 
-export const metadata: Metadata = { title: "برامجنا" };
+export const metadata: Metadata = {
+  title: "برامجنا",
+  description:
+    "برامج قبس التعليمية: البرنامج الأول لطلاب الصفين الثامن والتاسع، وبرامج قادمة للمعلّمين والأهالي والأطفال.",
+  openGraph: {
+    title: "برامجنا | قبس",
+    description:
+      "برامج قبس التعليمية: البرنامج الأول لطلاب الصفين الثامن والتاسع، وبرامج قادمة للمعلّمين والأهالي والأطفال.",
+  },
+};
 
 export default function ProgramsPage() {
   const { common, programs } = content;
@@ -84,7 +93,8 @@ export default function ProgramsPage() {
                 animationDelay: "0.45s",
               }}
             >
-              <PhotoSlot id="programs-1"
+              <PhotoSlot
+                id="programs-1"
                 label="صورة: لقاء وجاهي مع طلاب البرنامج الأول"
                 style={{
                   width: "100%",
@@ -112,7 +122,10 @@ export default function ProgramsPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -205,7 +218,10 @@ export default function ProgramsPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",

@@ -7,7 +7,16 @@ import { SiteFooter } from "@/components/site-footer";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content/program1";
 
-export const metadata: Metadata = { title: "[اسم البرنامج]" };
+export const metadata: Metadata = {
+  title: "[اسم البرنامج]",
+  description:
+    "البرنامج الأول من قبس: برمجة وتفكير منطقي لطلاب الصفين الثامن والتاسع في غزة، يبني فيه كل مشارك لعبته الأولى.",
+  openGraph: {
+    title: "[اسم البرنامج] | قبس",
+    description:
+      "البرنامج الأول من قبس: برمجة وتفكير منطقي لطلاب الصفين الثامن والتاسع في غزة، يبني فيه كل مشارك لعبته الأولى.",
+  },
+};
 
 export default function FirstProgramPage() {
   const { concepts, week, who } = content;
@@ -165,7 +174,8 @@ export default function FirstProgramPage() {
               </div>
             </div>
             <div className="rise" style={{ flex: "1 1 380px", minWidth: "0", animationDelay: "0.35s" }}>
-              <PhotoSlot id="first-1"
+              <PhotoSlot
+                id="first-1"
                 label="صورة: مشارك يبني لعبته على الجوال"
                 style={{
                   width: "100%",
@@ -194,7 +204,10 @@ export default function FirstProgramPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -261,7 +274,10 @@ export default function FirstProgramPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -328,7 +344,10 @@ export default function FirstProgramPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",

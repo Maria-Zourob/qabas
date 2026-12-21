@@ -7,7 +7,16 @@ import { SiteFooter } from "@/components/site-footer";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content/about";
 
-export const metadata: Metadata = { title: "من نحن" };
+export const metadata: Metadata = {
+  title: "من نحن",
+  description:
+    "من نحن: فريق شبابي من غزة بدأ من فجوة تعليمية خلّفتها الحرب، ويصمّم برامج تقنية لمجموعات صغيرة يرافقها حتى تقود من بعدها.",
+  openGraph: {
+    title: "من نحن | قبس",
+    description:
+      "من نحن: فريق شبابي من غزة بدأ من فجوة تعليمية خلّفتها الحرب، ويصمّم برامج تقنية لمجموعات صغيرة يرافقها حتى تقود من بعدها.",
+  },
+};
 
 export default function AboutPage() {
   const { horizon, values } = content;
@@ -187,7 +196,8 @@ export default function AboutPage() {
               الطريق بنفسها وتأخذ معها من بعدها.
             </p>
           </div>
-          <PhotoSlot id="about-1"
+          <PhotoSlot
+            id="about-1"
             label="صورة من غزة: طالب أمام جهاز"
             style={{
               flex: "1 1 380px",
@@ -309,7 +319,8 @@ export default function AboutPage() {
               style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "16px" }}
             >
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="about-2"
+                <PhotoSlot
+                  id="about-2"
                   className="portrait"
                   label="صورة ماريا"
                   style={{
@@ -336,7 +347,8 @@ export default function AboutPage() {
               style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "16px" }}
             >
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="about-3"
+                <PhotoSlot
+                  id="about-3"
                   className="portrait"
                   label="صورة عبد الرحمن"
                   style={{
@@ -363,7 +375,8 @@ export default function AboutPage() {
               style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "16px" }}
             >
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="about-4"
+                <PhotoSlot
+                  id="about-4"
                   className="portrait"
                   label="صورة فرح"
                   style={{
@@ -379,9 +392,7 @@ export default function AboutPage() {
                 />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                <span style={{ fontFamily: "'El Messiri', serif", fontSize: "20px", fontWeight: "600" }}>
-                  فرح طبل
-                </span>
+                <span style={{ fontFamily: "'El Messiri', serif", fontSize: "20px", fontWeight: "600" }}>فرح طبل</span>
                 <span style={{ fontSize: "16px", color: "#4F4562" }}>البحث والبيانات</span>
               </div>
             </div>
@@ -390,7 +401,8 @@ export default function AboutPage() {
               style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "16px" }}
             >
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="about-5"
+                <PhotoSlot
+                  id="about-5"
                   className="portrait"
                   label="صورة سارة"
                   style={{

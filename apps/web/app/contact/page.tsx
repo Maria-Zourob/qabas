@@ -5,7 +5,14 @@ import { SiteFooter } from "@/components/site-footer";
 import { SITE } from "@/components/nav";
 import { PhotoSlot } from "@/components/photo-slot";
 
-export const metadata: Metadata = { title: "تواصل معنا" };
+export const metadata: Metadata = {
+  title: "تواصل معنا",
+  description: "تواصل مع فريق قبس: سؤال، فكرة، شراكة أو رغبة في التطوّع، نسمع منك ونردّ عليك.",
+  openGraph: {
+    title: "تواصل معنا | قبس",
+    description: "تواصل مع فريق قبس: سؤال، فكرة، شراكة أو رغبة في التطوّع، نسمع منك ونردّ عليك.",
+  },
+};
 
 export default function ContactPage() {
   return (
@@ -112,7 +119,8 @@ export default function ContactPage() {
                 animationDelay: "0.45s",
               }}
             >
-              <PhotoSlot id="contact-1"
+              <PhotoSlot
+                id="contact-1"
                 label="صورة: الفريق في لقاء مع الطلاب"
                 style={{
                   width: "100%",
@@ -140,7 +148,10 @@ export default function ContactPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -529,7 +540,10 @@ export default function ContactPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -647,7 +661,9 @@ export default function ContactPage() {
               </span>
               <span style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "0" }}>
                 <span style={{ fontFamily: "'El Messiri', serif", fontSize: "19px", fontWeight: "600" }}>واتساب</span>
-                <span style={{ fontSize: "16px", color: "#4F4562" }}>{SITE.whatsapp ? `+${SITE.whatsapp}` : "[رقم واتساب قبس]"}</span>
+                <span style={{ fontSize: "16px", color: "#4F4562" }}>
+                  {SITE.whatsapp ? `+${SITE.whatsapp}` : "[رقم واتساب قبس]"}
+                </span>
               </span>
             </a>
             <a
