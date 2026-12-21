@@ -11,7 +11,7 @@
 
 كل الفروع مبنية فوق بعض، فآخر فرع فيه كل الشغل. يكفي PR واحد:
 
-1. افتحي https://github.com/Maria-Zourob/qabas/compare/main...feature/supabase-live?expand=1 واضغطي **Create pull request**.
+1. افتحي https://github.com/Maria-Zourob/qabas/compare/main...feature/weeks-share-quality?expand=1 واضغطي **Create pull request**.
 2. استني تعليق Vercel فيه رابط **Preview**، وتصفحي الموقع والمنصة (المنصة على البيانات التجريبية).
 3. إذا كله تمام: **Merge pull request ← Confirm**.
 
