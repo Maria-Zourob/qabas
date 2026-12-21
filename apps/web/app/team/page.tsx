@@ -289,7 +289,7 @@ export default function TeamPage() {
             <div style={{ display: "flex", marginTop: "8px" }}>
               <a
                 className="btn"
-                href="#contact"
+                href="/contact?as=volunteer#message"
                 style={{
                   display: "flex",
                   alignItems: "center",

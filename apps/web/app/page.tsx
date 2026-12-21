@@ -510,7 +510,7 @@ export default function HomePage() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", marginTop: "6px" }}>
               <a
                 className="btn"
-                href="#contact"
+                href="/contact?as=partner#message"
                 style={{
                   background: "#F9B562",
                   color: "#22133F",

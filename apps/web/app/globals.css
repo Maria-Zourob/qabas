@@ -189,3 +189,70 @@ a {
     transform: none;
   }
 }
+
+/* ---------- النماذج ---------- */
+.page input:focus,
+.page textarea:focus,
+.page select:focus {
+  outline: none;
+  border-color: #4b2e83 !important;
+  box-shadow: 0 0 0 4px rgba(75, 46, 131, 0.12);
+  background: #ffffff !important;
+}
+.page .has-error input,
+.page .has-error textarea,
+.page .has-error select {
+  border-color: #b42318 !important;
+}
+.page textarea::placeholder,
+.page input::placeholder {
+  color: #9a8fb0;
+}
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(30, 17, 56, 0.25);
+  border-top-color: #1e1138;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.form-success {
+  animation: successIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.form-success .success-flame {
+  transform-origin: 50% 100%;
+  animation: successFlame 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  filter: drop-shadow(0 0 10px rgba(249, 181, 98, 0.7));
+}
+@keyframes successIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes successFlame {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (max-width: 640px) {
+  .page .two {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page .interest-form {
+    padding: 24px !important;
+  }
+}

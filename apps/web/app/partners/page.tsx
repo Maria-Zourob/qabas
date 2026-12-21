@@ -91,7 +91,7 @@ export default function PartnersPage() {
               >
                 <a
                   className="btn"
-                  href="#start"
+                  href="/contact?as=partner#message"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -351,7 +351,7 @@ export default function PartnersPage() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", marginTop: "8px" }}>
               <a
                 className="btn"
-                href="#contact"
+                href="/contact?as=partner#message"
                 style={{
                   display: "flex",
                   alignItems: "center",

@@ -1,5 +1,4 @@
-// قواعد التحقق — نفس الملف يُستخدم في الموقع والتطبيق والـ Edge Functions
-// (scripts/sync-shared.mjs ينسخه إلى supabase/functions/_shared)
+// قواعد التحقق — نفس الملف يُستخدم في الموقع (المتصفح والسيرفر) والتطبيق لاحقًا
 import { z } from "zod";
 
 const AREAS = ["غزة", "خان يونس", "بيت حانون", "دير البلح", "رفح"] as const;
@@ -26,40 +25,30 @@ export const interestFormSchema = z.object({
   website: honeypot,
 });
 
-export const contactFormSchema = z
-  .object({
-    senderType: z.string().trim().max(40).optional(), // «أتواصل بصفتي»
-    name,
-    email: z.string().trim().email("الإيميل غير صحيح").optional().or(z.literal("")),
-    phone: phoneSchema.optional().or(z.literal("")),
-    body: z.string().trim().min(5, "الرسالة قصيرة").max(2000),
-    website: honeypot,
-  })
-  .refine((v) => v.email || v.phone, { message: "اكتب إيميل أو رقم جوال", path: ["email"] });
+// «تواصل معنا» نموذج واحد لكل الرسائل: عامة، انضمام للفريق، شراكة.
+// الصفة (who) تحدد نوع الرسالة. reach = إيميل أو رقم واتساب في حقل واحد.
+export const SENDER_TYPES = ["parent", "partner", "volunteer", "other"] as const;
+export type SenderType = (typeof SENDER_TYPES)[number];
 
-export const joinFormSchema = z.object({
+export const messageFormSchema = z.object({
+  who: z.enum(SENDER_TYPES),
   name,
-  email: z.string().trim().email("الإيميل غير صحيح"),
-  phone: phoneSchema,
-  roleInterest: z.string().trim().min(2).max(60),
-  body: z.string().trim().min(10, "اكتب نبذة قصيرة").max(2000),
-  website: honeypot,
-});
-
-export const partnerFormSchema = z.object({
-  name,
-  organization: z.string().trim().min(2).max(120),
-  email: z.string().trim().email("الإيميل غير صحيح"),
-  phone: phoneSchema.optional().or(z.literal("")),
-  body: z.string().trim().min(10).max(2000),
+  reach: z
+    .string()
+    .trim()
+    .min(5, "اكتب إيميلك أو رقم واتساب")
+    .max(120)
+    .refine(
+      (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^\+?[\d\s-]{8,16}$/.test(v),
+      "اكتب إيميلًا صحيحًا أو رقم واتساب",
+    ),
+  body: z.string().trim().min(5, "الرسالة قصيرة").max(2000, "الرسالة طويلة"),
   website: honeypot,
 });
 
 export const formSubmissionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("interest"), data: interestFormSchema }),
-  z.object({ type: z.literal("contact"), data: contactFormSchema }),
-  z.object({ type: z.literal("join"), data: joinFormSchema }),
-  z.object({ type: z.literal("partner"), data: partnerFormSchema }),
+  z.object({ type: z.literal("message"), data: messageFormSchema }),
 ]);
 
 export const usernameSchema = z
@@ -98,9 +87,7 @@ export const profileUpdateSchema = z.object({
 });
 
 export type InterestForm = z.infer<typeof interestFormSchema>;
-export type ContactForm = z.infer<typeof contactFormSchema>;
-export type JoinForm = z.infer<typeof joinFormSchema>;
-export type PartnerForm = z.infer<typeof partnerFormSchema>;
+export type MessageForm = z.infer<typeof messageFormSchema>;
 export type FormSubmission = z.infer<typeof formSubmissionSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ApproveApplicationInput = z.infer<typeof approveApplicationSchema>;

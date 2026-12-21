@@ -143,7 +143,7 @@ export default function FirstProgramPage() {
               >
                 <a
                   className="btn"
-                  href="#join"
+                  href="/programs/first/register"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -367,7 +367,7 @@ export default function FirstProgramPage() {
             <div style={{ display: "flex", marginTop: "8px" }}>
               <a
                 className="btn"
-                href="#join"
+                href="/programs/first/register"
                 style={{
                   display: "flex",
                   alignItems: "center",
