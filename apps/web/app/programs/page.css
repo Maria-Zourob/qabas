@@ -33,12 +33,12 @@
   background-size: 100% 1px;
 }
 .page-programs .rise {
-  opacity: 0;
+  opacity: 0.01;
   animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes rise {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(24px);
     filter: blur(6px);
   }
@@ -71,18 +71,6 @@
   .page-programs section ol li {
     flex-direction: column;
     align-items: center !important;
-  }
-  .page-programs section,
-  .page-programs footer {
-    text-align: center;
-  }
-  .page-programs section div[style*="flex-direction:column"],
-  .page-programs footer div[style*="flex-direction:column"] {
-    align-items: center !important;
-  }
-  .page-programs section div[style*="flex-wrap:wrap"],
-  .page-programs footer div[style*="flex-wrap:wrap"] {
-    justify-content: center !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {

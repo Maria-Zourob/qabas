@@ -6,7 +6,14 @@ import { SiteFooter } from "@/components/site-footer";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content/team";
 
-export const metadata: Metadata = { title: "فريقنا" };
+export const metadata: Metadata = {
+  title: "فريقنا",
+  description: "فريق قبس: أربعة شباب من غزة يحملون الشعلة الأولى، وباب الانضمام مفتوح لمن يريد أن يُشعل القبس القادم.",
+  openGraph: {
+    title: "فريقنا | قبس",
+    description: "فريق قبس: أربعة شباب من غزة يحملون الشعلة الأولى، وباب الانضمام مفتوح لمن يريد أن يُشعل القبس القادم.",
+  },
+};
 
 export default function TeamPage() {
   const { roles } = content;
@@ -82,7 +89,8 @@ export default function TeamPage() {
                 animationDelay: "0.45s",
               }}
             >
-              <PhotoSlot id="team-1"
+              <PhotoSlot
+                id="team-1"
                 label="صورة جماعية للفريق أثناء العمل"
                 style={{
                   width: "100%",
@@ -138,7 +146,8 @@ export default function TeamPage() {
           >
             <div className="member" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="team-2"
+                <PhotoSlot
+                  id="team-2"
                   className="portrait"
                   label="صورة ماريا"
                   style={{
@@ -164,7 +173,8 @@ export default function TeamPage() {
             </div>
             <div className="member" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="team-3"
+                <PhotoSlot
+                  id="team-3"
                   className="portrait"
                   label="صورة عبد الرحمن"
                   style={{
@@ -190,7 +200,8 @@ export default function TeamPage() {
             </div>
             <div className="member" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="team-4"
+                <PhotoSlot
+                  id="team-4"
                   className="portrait"
                   label="صورة فرح"
                   style={{
@@ -209,14 +220,15 @@ export default function TeamPage() {
                 <span
                   style={{ fontFamily: "'El Messiri', serif", fontSize: "19px", fontWeight: "600", color: "#2A1E3A" }}
                 >
-                 فرح طبل
+                  فرح طبل
                 </span>
                 <span style={{ fontSize: "16px", color: "#4F4562" }}>مسؤولة البحث والبيانات</span>
               </div>
             </div>
             <div className="member" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ overflow: "hidden", borderRadius: "24px" }}>
-                <PhotoSlot id="team-5"
+                <PhotoSlot
+                  id="team-5"
                   className="portrait"
                   label="صورة سارة"
                   style={{
@@ -235,7 +247,7 @@ export default function TeamPage() {
                 <span
                   style={{ fontFamily: "'El Messiri', serif", fontSize: "19px", fontWeight: "600", color: "#2A1E3A" }}
                 >
-                 سارة عياش
+                  سارة عياش
                 </span>
                 <span style={{ fontSize: "16px", color: "#4F4562" }}>مسؤولة المادة التدريبية</span>
               </div>
@@ -254,7 +266,10 @@ export default function TeamPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -274,7 +289,7 @@ export default function TeamPage() {
             <div style={{ display: "flex", marginTop: "8px" }}>
               <a
                 className="btn"
-                href="#contact"
+                href="/contact?as=volunteer#message"
                 style={{
                   display: "flex",
                   alignItems: "center",

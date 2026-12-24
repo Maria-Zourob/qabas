@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 // العناصر التي تظهر تدريجيًا داخل كل قسم (ما عدا الواجهة الأولى في كل صفحة)
 const BLOCKS = "h2, h3, p, li, blockquote, figure, img, [data-picture-slot], a.btn, form, .reveal";
-const FOOTER_BLOCKS = "h2, img, a, .fcol > span, .fwrap > span";
+const FOOTER_BLOCKS = "h2, img, a, .ft-col > span, .ft-bottom > span";
 // عناصر لها أنيميشن خاص بها فلا نلمسها
 const SKIP = ".jflame, .vflame, .rise, svg *";
 

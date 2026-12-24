@@ -6,3 +6,7 @@ dist
 .env.local
 supabase/.temp
 supabase/.branches
+*.tsbuildinfo
+# نتائج الاختبارات
+apps/web/test-results/
+apps/web/playwright-report/

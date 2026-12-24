@@ -127,17 +127,85 @@ a {
   }
 }
 
-/* الفوتر على الجوال: المحتوى في المنتصف */
-@media (max-width: 640px) {
-  .site-footer {
-    text-align: center;
-  }
-  .site-footer .fcol {
-    align-items: center !important;
-  }
-  .site-footer .fwrap {
-    justify-content: center !important;
-  }
+/* ---------- الفوتر ---------- */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  background: #4b2e83;
+  color: #e4dcf2;
+  padding: 72px 40px 28px;
+}
+.ft-pattern { position: absolute; inset: 0; opacity: 0.08; }
+.ft-inner {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 48px 64px;
+}
+.ft-cta { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.ft-cta h2 {
+  margin: 0;
+  font-family: "El Messiri", serif;
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.ft-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #f9b562;
+  color: #1e1138;
+  padding: 15px 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.ft-mail { color: #f9b562; font-size: 17px; padding: 14px 4px; }
+.ft-nav {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  align-items: start;
+}
+.ft-logo { width: 112px; height: auto; display: block; }
+.ft-col { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.ft-col a, .ft-col > span:not(.ft-h) { color: #e4dcf2; padding: 6px 0; }
+.ft-h { font-family: "El Messiri", serif; font-size: 17px; color: #fff; margin-bottom: 8px; }
+.ft-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 22px;
+  font-size: 14px;
+}
+/* لابتوب صغير وتابلت: الدعوة فوق، والشعار والروابط في صف واحد تحتها */
+@media (max-width: 1100px) {
+  .ft-inner { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .ft-cta { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+}
+/* الجوال: كل شيء في المنتصف */
+@media (max-width: 767px) {
+  .site-footer { padding: 56px 20px 24px; text-align: center; }
+  .ft-inner { gap: 40px; }
+  .ft-cta { flex-direction: column; align-items: center; }
+  .ft-actions { justify-content: center; }
+  .ft-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 12px; }
+  .ft-logo { grid-column: 1 / -1; justify-self: center; width: 104px; }
+  .ft-col { align-items: center; }
+  .ft-bottom { flex-direction: column; align-items: center; }
+}
+@media (max-width: 340px) {
+  .ft-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-col:last-child { grid-column: 1 / -1; }
 }
 
 /* عنوان القسم (يمين) يبقى ثابتًا أثناء تمرير المحتوى (يسار) — على الشاشات العريضة فقط */
@@ -187,5 +255,107 @@ a {
   }
   .btn:hover {
     transform: none;
+  }
+}
+
+/* ---------- النماذج ---------- */
+.page input:focus,
+.page textarea:focus,
+.page select:focus {
+  outline: none;
+  border-color: #4b2e83 !important;
+  box-shadow: 0 0 0 4px rgba(75, 46, 131, 0.12);
+  background: #ffffff !important;
+}
+.page .has-error input,
+.page .has-error textarea,
+.page .has-error select {
+  border-color: #b42318 !important;
+}
+.page textarea::placeholder,
+.page input::placeholder {
+  color: #9a8fb0;
+}
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(30, 17, 56, 0.25);
+  border-top-color: #1e1138;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.form-success {
+  animation: successIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.form-success .success-flame {
+  transform-origin: 50% 100%;
+  animation: successFlame 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  filter: drop-shadow(0 0 10px rgba(249, 181, 98, 0.7));
+}
+@keyframes successIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes successFlame {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (max-width: 640px) {
+  .page .two {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .page .interest-form {
+    padding: 24px !important;
+  }
+}
+
+/* ---------- الجوال: المحتوى في منتصف الشاشة (نصوص وأزرار) ----------
+   - النصوص تتوسّط، والأعمدة الرأسية تتوسّط عناصرها (الأزرار والشارات والروابط).
+   - الصناديق الكبيرة (صور، شبكات، صفوف ملتفّة، قوائم) تبقى بعرض كامل.
+   - الصفوف المصمّمة على الطرفين (space-between) والهيدر والنماذج لا تتغيّر.
+   - للاستثناء: class="no-center" */
+@media (max-width: 767px) {
+  .page section {
+    text-align: center;
+  }
+  .page section [style*="flex-direction:column"]:not(header, header *, form, form *, .no-center, .no-center *) {
+    align-items: center !important;
+  }
+  .page section [style*="flex-direction:column"]:not(header *, form *, .no-center *)
+    > :is([style*="flex-wrap"], [style*="display:grid"], [style*="flex:"], [data-photo-id], [data-picture-slot], form, ul, ol, figure, .stack) {
+    align-self: stretch !important;
+    width: auto;
+  }
+  .page section [style*="display:flex"]:not([style*="flex-direction:column"]):not([style*="space-between"]):not(header, header *, form, form *, .no-center, .no-center *) {
+    justify-content: center !important;
+  }
+  .page section [style*="align-self:flex-start"]:not(header *, form *, .no-center *),
+  .page section [style*="align-self:flex-end"]:not(header *, form *, .no-center *) {
+    align-self: center !important;
+  }
+  .page section :is(form, form *) {
+    text-align: right;
+  }
+  .page section form,
+  .page section :has(> form) {
+    align-self: stretch !important;
+    width: 100%;
+    box-sizing: border-box;
   }
 }

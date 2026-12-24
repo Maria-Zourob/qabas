@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { PHOTOS } from "@/content/photos";
 
@@ -16,6 +17,8 @@ export function PhotoSlot({
   style,
   className,
   focus = "center",
+  sizes,
+  priority,
 }: {
   id?: string;
   label: string;
@@ -24,6 +27,10 @@ export function PhotoSlot({
   className?: string;
   /** أي جزء من الصورة يبقى ظاهرًا عند القص، مثل "top" لصور الأشخاص */
   focus?: string;
+  /** عرض الصورة المتوقع على الشاشة، حتى يختار Vercel الحجم المناسب */
+  sizes?: string;
+  /** صورة أعلى الصفحة (الهيرو): تُحمّل فورًا بدل التحميل الكسول */
+  priority?: boolean;
 }) {
   const file = src || (id ? PHOTOS[id]?.src : "");
   const alt = label.replace(/^صورة:?\s*/, "");
@@ -45,19 +52,21 @@ export function PhotoSlot({
           color: "transparent",
         }}
       >
-        <img
+        {/* next/image: Vercel يصغّر الصورة حسب الشاشة ويحوّلها WebP/AVIF تلقائيًا */}
+        <Image
           src={file}
           alt={alt}
-          loading="lazy"
-          decoding="async"
+          fill
+          sizes={
+            sizes ??
+            (className?.includes("portrait") ? "(max-width: 900px) 50vw, 300px" : "(max-width: 900px) 100vw, 50vw")
+          }
+          quality={78}
+          priority={priority}
           style={{
-            position: "absolute",
-            inset: isLogo ? "14%" : 0,
-            width: isLogo ? "72%" : "100%",
-            height: isLogo ? "72%" : "100%",
             objectFit: isLogo ? "contain" : "cover",
             objectPosition: entry?.focus ?? focus,
-            display: "block",
+            padding: isLogo ? "14%" : 0,
           }}
         />
       </div>

@@ -6,7 +6,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content/partners";
 
-export const metadata: Metadata = { title: "شركاؤنا" };
+export const metadata: Metadata = {
+  title: "شركاؤنا",
+  description: "شركاء قبس: مؤسسات وأفراد يؤمنون بأن مجموعة صغيرة اليوم قادرة على أن تُضيء من حولها غدًا. كن شريكًا لدفعة.",
+  openGraph: {
+    title: "شركاؤنا | قبس",
+    description:
+      "شركاء قبس: مؤسسات وأفراد يؤمنون بأن مجموعة صغيرة اليوم قادرة على أن تُضيء من حولها غدًا. كن شريكًا لدفعة.",
+  },
+};
 
 export default function PartnersPage() {
   const { gives, ways } = content;
@@ -83,7 +91,7 @@ export default function PartnersPage() {
               >
                 <a
                   className="btn"
-                  href="#start"
+                  href="/contact?as=partner#message"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -130,7 +138,8 @@ export default function PartnersPage() {
                 animationDelay: "0.45s",
               }}
             >
-              <PhotoSlot id="partners-1"
+              <PhotoSlot
+                id="partners-1"
                 label="صورة: لقاء الفريق مع شريك"
                 style={{
                   width: "100%",
@@ -158,7 +167,10 @@ export default function PartnersPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -185,7 +197,8 @@ export default function PartnersPage() {
               gap: "20px",
             }}
           >
-            <PhotoSlot id="partners-2"
+            <PhotoSlot
+              id="partners-2"
               label="شعار شريك الدفعة الأولى"
               style={{
                 aspectRatio: "3 / 2",
@@ -245,7 +258,10 @@ export default function PartnersPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -312,7 +328,10 @@ export default function PartnersPage() {
             alignItems: "flex-start",
           }}
         >
-          <div className="stick" style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            className="stick"
+            style={{ flex: "1 1 300px", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "18px" }}
+          >
             <h2
               style={{
                 margin: "0",
@@ -332,7 +351,7 @@ export default function PartnersPage() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", marginTop: "8px" }}>
               <a
                 className="btn"
-                href="#contact"
+                href="/contact?as=partner#message"
                 style={{
                   display: "flex",
                   alignItems: "center",

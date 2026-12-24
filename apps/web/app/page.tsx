@@ -8,7 +8,11 @@ import { GazaMap } from "@/components/gaza-map";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content/home";
 
-export const metadata: Metadata = { title: { absolute: "قبس | مشروع قبس التعليمي" } };
+export const metadata: Metadata = {
+  title: { absolute: "قبس | مشروع قبس التعليمي" },
+  description:
+    "قبس فريق تعليمي من غزة، يصمّم برامج تقنية لمجموعات صغيرة ويرافقها عن قرب، حتى يصبح كل مشارك قبسًا يُضيء من حوله.",
+};
 
 const facts = [
   { big: "6", title: "مشاركين كحدّ أقصى", text: "في كل مجموعة، حتى تكون المرافقة حقيقية" },
@@ -145,7 +149,9 @@ export default function HomePage() {
       <section id="about" style={{ background: "#FFFFFF", padding: "120px 40px" }}>
         <div style={{ maxWidth: "1240px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "64px" }}>
           <div className="why" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "56px 72px" }}>
-            <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "22px", maxWidth: "560px" }}>
+            <div
+              style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "22px", maxWidth: "560px" }}
+            >
               <h2
                 style={{
                   margin: "0",
@@ -175,7 +181,10 @@ export default function HomePage() {
                 </span>{" "}
                 طريقًا لغيره.
               </p>
-              <span aria-hidden="true" style={{ width: "48px", height: "2px", background: "#F9B562", borderRadius: "2px" }} />
+              <span
+                aria-hidden="true"
+                style={{ width: "48px", height: "2px", background: "#F9B562", borderRadius: "2px" }}
+              />
               <p style={{ margin: "0", fontSize: "17px", lineHeight: "1.95", color: "#4F4562" }}>
                 بدأنا من فجوة تعليمية خلّفتها سنوات الحرب في غزة. بدل ملاحقة الأعداد، اخترنا العمق: مجموعات صغيرة،
                 ومرافقة حقيقية، وأثر يكبر من دفعة إلى دفعة.
@@ -184,7 +193,8 @@ export default function HomePage() {
                 نريد أن يصبح قبس مؤسسة مستقلة تصمّم برامج للطلاب والمعلّمين والأهالي والأطفال.
               </p>
             </div>
-            <PhotoSlot id="home-1"
+            <PhotoSlot
+              id="home-1"
               label="صورة لطلاب يتعلّمون في لقاء قبس"
               style={{
                 flex: "1 1 400px",
@@ -213,7 +223,13 @@ export default function HomePage() {
             {facts.map((f, fIndex) => (
               <li
                 key={fIndex}
-                style={{ display: "flex", alignItems: "center", gap: "18px", padding: "32px 0 0", paddingInlineEnd: "24px" }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "18px",
+                  padding: "32px 0 0",
+                  paddingInlineEnd: "24px",
+                }}
               >
                 <span
                   style={{
@@ -335,7 +351,8 @@ export default function HomePage() {
             من لقاءاتنا
           </h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "18px" }}>
-            <PhotoSlot id="home-2"
+            <PhotoSlot
+              id="home-2"
               label="جلسة نشاط وجاهية"
               style={{
                 flex: "2 1 460px",
@@ -350,7 +367,8 @@ export default function HomePage() {
               }}
             />
             <div style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: "18px" }}>
-              <PhotoSlot id="home-3"
+              <PhotoSlot
+                id="home-3"
                 label="طالب يعرض مشروعه"
                 style={{
                   flex: "1 1 260px",
@@ -364,7 +382,8 @@ export default function HomePage() {
                   fontSize: "16px",
                 }}
               />
-              <PhotoSlot id="home-4"
+              <PhotoSlot
+                id="home-4"
                 label="الفريق أثناء التحضير"
                 style={{
                   flex: "1 1 260px",
@@ -423,7 +442,9 @@ export default function HomePage() {
             {groups.map((g, gIndex) => (
               <li key={gIndex} style={{ display: "flex" }}>
                 <Link href={g.href} className={g.live ? "audcard is-live" : "audcard"}>
-                  <span style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}>
+                  <span
+                    style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}
+                  >
                     <img className="audflame" src="/brand/flame.svg" alt="" aria-hidden="true" />
                     <span className="audtag">{g.status}</span>
                   </span>
@@ -489,7 +510,7 @@ export default function HomePage() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", marginTop: "6px" }}>
               <a
                 className="btn"
-                href="#contact"
+                href="/contact?as=partner#message"
                 style={{
                   background: "#F9B562",
                   color: "#22133F",
@@ -518,7 +539,8 @@ export default function HomePage() {
             </div>
           </div>
           <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "16px" }}>
-            <PhotoSlot id="home-5"
+            <PhotoSlot
+              id="home-5"
               label="شعار الشريك"
               style={{
                 width: "100%",
