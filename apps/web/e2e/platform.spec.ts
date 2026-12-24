@@ -108,7 +108,7 @@ test.describe("لوحة العمل", () => {
 
   test("المدرب يكتب تقرير جلسة، ولا يقدر يعتمد", async ({ page }) => {
     await page.goto("/board?as=mentor");
-    await expect(page.locator(".bd-card")).toHaveCount(5);
+    await expect(page.locator(".bd-card")).toHaveCount(7);
     await page.getByRole("button", { name: "+ تقرير جلسة" }).click();
     const ed = page.getByRole("dialog");
     await expect(ed.getByRole("checkbox")).toHaveCount(4);

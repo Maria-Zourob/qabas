@@ -4,7 +4,8 @@
 // للتبديل انظري lib/platform/env.ts — لا تتغيّر أي صفحة.
 import * as api from "@qabas/api";
 import type { Application, Certificate, CertificateCheck, Group, Message, Portfolio, Profile, Role, Submission, Task, TaskComment, Week } from "@qabas/shared";
-import { signPaths } from "@/lib/supabase/admin";
+import { createAdminClient, signPaths } from "@/lib/supabase/admin";
+import { firstName, type InsightInput } from "./insights";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO } from "./env";
 import {
@@ -17,6 +18,7 @@ import {
   mockTaskComments,
   mockTasks,
   mockWeeks,
+  DEMO_NOW,
 } from "./mock";
 
 export { DEMO, LIVE } from "./env";
@@ -216,7 +218,7 @@ export async function getPortfolio(username: string): Promise<(Portfolio & { gro
     .sort((x, y) => x.week_number - y.week_number);
   return {
     username: st.username!,
-    first_name: st.full_name.split(" ")[0],
+    first_name: firstName(st.full_name),
     full_name: st.full_name,
     avatar_path: st.avatar_path,
     bio: st.bio,
@@ -322,4 +324,62 @@ export async function verifyCertificate(code: string): Promise<CertificateCheck 
     return { code: c.code, full_name: st.full_name, program: c.program, weeks_done: c.weeks_done, issued_at: c.issued_at, revoked: c.revoked };
   }
   return api.verifyCertificate(await db(), code).catch(() => null);
+}
+
+/* ------------------------------ التحليلات ------------------------------ */
+// مدخلات insights.ts. نطاقها يحدده «من يسأل»:
+// - admin: كل شيء · mentor: طلاب مجموعته فقط · "system": للملخص الآلي وتقرير الأثر (سيرفر فقط).
+// أرقام أولياء الأمور تُقرأ بالـ service role لكن فقط لطلاب ظهروا للمستخدم عبر RLS.
+
+export async function getInsightInput(scope: Person | "system"): Promise<InsightInput> {
+  const mentorId = scope !== "system" && scope.role === "mentor" ? scope.id : null;
+  if (DEMO) {
+    const groups = mentorId ? mockGroups.filter((g) => g.mentor_id === mentorId) : mockGroups;
+    const gids = new Set(groups.map((g) => g.id));
+    const students = mockProfiles.filter((p) => p.role === "student" && (!mentorId || (p.group_id && gids.has(p.group_id))));
+    const sids = new Set(students.map((s) => s.id));
+    const guardians: InsightInput["guardians"] = {};
+    mockApplications.forEach((a) => a.student_id && sids.has(a.student_id) && (guardians[a.student_id] = { name: a.guardian_name, phone: a.guardian_phone }));
+    return {
+      students,
+      groups,
+      weeks: mockWeeks,
+      submissions: mockSubmissions.filter((s) => sids.has(s.student_id)),
+      reports: mockTasks.filter((t) => t.kind === "session_report" && t.group_id && gids.has(t.group_id)),
+      guardians,
+      trainers: mockProfiles.filter((p) => p.role === "mentor"),
+      certificates: mockCertificates.filter((c) => !c.revoked).length,
+      now: DEMO_NOW,
+    };
+  }
+  const client = scope === "system" ? createAdminClient() : await db();
+  const [profiles, groups, weeks, submissions, reports, certs] = await Promise.all([
+    client.from("profiles").select("*").then((r) => (r.data ?? []) as Profile[]),
+    api.listGroups(client),
+    api.listWeeks(client),
+    client.from("submissions").select("id, student_id, week_id, title, status, mentor_feedback, game_url, created_at, updated_at").then((r) => (r.data ?? []) as Submission[]),
+    client.from("tasks").select("id, status, group_id, week_id, session_date, present_ids, assignee_id, rating, created_at").eq("kind", "session_report").then((r) => (r.data ?? []) as Task[]),
+    client.from("certificates").select("id", { count: "exact", head: true }).eq("revoked", false).then((r) => r.count ?? 0),
+  ]);
+  const myGroups = mentorId ? groups.filter((g) => g.mentor_id === mentorId) : groups;
+  const gids = new Set(myGroups.map((g) => g.id));
+  const students = profiles.filter((p) => p.role === "student" && (!mentorId || (p.group_id && gids.has(p.group_id))));
+  const sids = students.map((s) => s.id);
+  const guardians: InsightInput["guardians"] = {};
+  if (sids.length && scope !== "system") {
+    const { data } = await createAdminClient().from("applications").select("student_id, guardian_name, guardian_phone").in("student_id", sids);
+    data?.forEach((a) => a.student_id && (guardians[a.student_id] = { name: a.guardian_name, phone: a.guardian_phone }));
+  }
+  const set = new Set(sids);
+  return {
+    students,
+    groups: myGroups,
+    weeks,
+    submissions: submissions.filter((s) => set.has(s.student_id)),
+    reports: reports.filter((r) => r.group_id && gids.has(r.group_id)),
+    guardians,
+    trainers: profiles.filter((p) => p.role === "mentor"),
+    certificates: certs,
+    now: new Date(),
+  };
 }

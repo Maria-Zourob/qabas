@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Avatar, PageHead, PlatformShell } from "@/components/platform/shell";
-import { getCurrentUser, listGroups, listStudentsForMentor, listSubmissionsForMentor, listWeeks } from "@/lib/platform/data";
+import Link from "next/link";
+import { AtRisk } from "@/components/platform/at-risk";
+import { getCurrentUser, getInsightInput, listGroups, listStudentsForMentor, listSubmissionsForMentor, listWeeks } from "@/lib/platform/data";
+import { parentCard, parentMessage, studentsAtRisk } from "@/lib/platform/insights";
+import { WeekCards } from "./cards";
 import { ReviewBoard } from "./review";
 
 export const metadata: Metadata = { title: "لوحة المدرب" };
@@ -14,6 +18,12 @@ export default async function MentorPage() {
     listWeeks(),
     listGroups(),
   ]);
+  const insight = await getInsightInput(me);
+  const risks = studentsAtRisk(insight);
+  const cards = students.flatMap((st) => {
+    const c = parentCard(insight, st.id);
+    return c ? [{ id: st.id, name: st.full_name, message: parentMessage(c), phone: c.guardian?.phone ?? null, week: c.week?.number ?? null }] : [];
+  });
   const group = groups.find((g) => g.mentor_id === MENTOR_ID);
   const published = weeks.filter((w) => w.published);
   const pending = subs.filter((s) => s.status === "submitted").length;
@@ -22,7 +32,17 @@ export default async function MentorPage() {
     <PlatformShell role="mentor" active="home" user={{ name: me.full_name, avatar: me.avatar_url }} counts={{ review: pending }}>
       <PageHead title={group ? `مجموعتك: ${group.name}` : "لم تُربط بمجموعة بعد"} text={`${students.length} طلاب · ${pending} تسليمات بانتظار مراجعتك`} />
 
-      <section className="pf-card">
+      <div className="ss-cta">
+        <div>
+          <b>عندك جلسة اليوم؟</b>
+          <p>افتح وضع الجلسة: حضور بلمسة، مؤقت، صور وملاحظات — والتقرير ينكتب لحاله.</p>
+        </div>
+        <Link href="/mentor/session" className="pf-btn flame">ابدأ وضع الجلسة</Link>
+      </div>
+
+      <AtRisk risks={risks} from={me.full_name} />
+
+      <section className="pf-card" style={{ marginTop: 22 }}>
         <h2>تقدّم الطلاب أسبوعًا بأسبوع</h2>
         <div className="pf-table-wrap">
           <table className="pf-table">
@@ -66,6 +86,8 @@ export default async function MentorPage() {
           <span><i className="pf-dot d-none" /> لم يسلّم</span>
         </div>
       </section>
+
+      <WeekCards rows={cards} />
 
       <ReviewBoard initial={subs} />
     </PlatformShell>

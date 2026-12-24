@@ -448,3 +448,21 @@ export async function setCertificateRevokedAction(id: string, revoked: boolean):
     return fail(e);
   }
 }
+
+/* ------------------------------ ملخص الأسبوع ------------------------------ */
+
+export async function sendDigestAction(): Promise<Result<{ sent: boolean }>> {
+  if (DEMO) return { ok: true, sent: false };
+  try {
+    const { me } = await requireRole(["admin"]);
+    const { getInsightInput } = await import("@/lib/platform/data");
+    const { weekDigest } = await import("@/lib/platform/insights");
+    const { digestEmail } = await import("@/lib/platform/digest-email");
+    const { sendEmail } = await import("@/lib/forms/email");
+    const d = weekDigest(await getInsightInput({ ...me, avatar_url: null }));
+    const sent = await sendEmail(digestEmail(d));
+    return sent ? { ok: true, sent } : { ok: false, error: "مفاتيح Resend غير مضبوطة بعد (SETUP.md الخطوة 2)" };
+  } catch (e) {
+    return fail(e);
+  }
+}
