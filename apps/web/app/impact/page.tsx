@@ -1,6 +1,7 @@
 import "./impact.css";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { CERTIFICATE_MIN_WEEKS } from "@qabas/shared";
 import { PHOTOS } from "@/content/photos";
 import { PhotoSlot } from "@/components/photo-slot";
@@ -12,7 +13,10 @@ import { PrintButton } from "./print-button";
 
 // تقرير الأثر للعامة والمانحين: أرقام حيّة من المنصة (مجاميع فقط، بدون أي بيانات شخصية)
 // يتحدّث كل ساعة، ويُطبع كـ PDF شهري من زر «تنزيل التقرير».
-export const revalidate = 3600;
+// الصفحة تُبنى وقت الطلب (المفتاح السري غير متاح وقت البناء على Vercel)، والأرقام مخزّنة ساعة.
+export const dynamic = "force-dynamic";
+
+const cachedStats = unstable_cache(async () => impactStats(await getInsightInput("system")), ["impact-stats"], { revalidate: 3600 });
 
 export const metadata: Metadata = {
   title: "أثرنا بالأرقام",
@@ -24,7 +28,7 @@ export const metadata: Metadata = {
 
 async function load(): Promise<ImpactStats | null> {
   try {
-    return impactStats(await getInsightInput("system"));
+    return DEMO ? impactStats(await getInsightInput("system")) : await cachedStats();
   } catch (e) {
     console.error("[impact]", e);
     return null;
