@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { PlatformShell } from "@/components/platform/shell";
 import { getCurrentUser, getMyCertificate, listSubmissionsFor, listWeeks, mustChangePassword } from "@/lib/platform/data";
 import { StudentHome } from "./home";
@@ -13,6 +14,8 @@ export default async function StudentPage() {
     mustChangePassword(),
     getMyCertificate(me.id),
   ]);
+  // كلمة السر المؤقتة (اللي وصلت على ورقة أو واتساب) لازم تتغيّر قبل أي شيء
+  if (mustChange) redirect("/account");
   return (
     <PlatformShell role="student" active="home" user={{ name: me.full_name, avatar: me.avatar_url, username: me.username }}>
       <StudentHome me={me} weeks={weeks.filter((w) => w.published)} subs={subs} mustChange={mustChange} certificateCode={cert?.code ?? null} />

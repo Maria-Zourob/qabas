@@ -11,7 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPortfolio((await params).username);
   if (!p) return { title: "ملف إنجاز" };
   const description = `${p.items.length ? `${p.items.length} ألعاب بناها ${p.first_name}` : `رحلة ${p.first_name}`} في البرنامج الأول من قبس — افتح الكتاب وجرّبها.`;
-  return { title: `ملف إنجاز ${p.first_name}`, description, openGraph: { title: `ملف إنجاز ${p.first_name} · قبس`, description } };
+  // يُشارك برابطه (مع صورة المعاينة)، لكن لا يُفهرس في محركات البحث — خصوصية الأطفال
+  return { title: `ملف إنجاز ${p.first_name}`, description, robots: { index: false, follow: false }, openGraph: { title: `ملف إنجاز ${p.first_name} · قبس`, description } };
 }
 
 const ar = (iso: string | null) =>

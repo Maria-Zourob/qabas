@@ -221,4 +221,20 @@ select t.ok(public.verify_certificate(:'cert_code') ->> 'full_name' = 'سارة 
 select t.ok(public.verify_certificate('XXXXXXXXXX') is null, 'رمز غير موجود لا يرجع شيئًا');
 reset role;
 
+\warn '== محاولات الدخول'
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+select t.throws($$select count(*) from public.login_attempts$$, 'لا أحد يقرأ سجل محاولات الدخول');
+select t.throws($$select public.login_blocked('sara', null)$$, 'ولا يستدعي فحص الحظر من المتصفح');
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+select public.log_login('Sara', '1.2.3.4', false) from generate_series(1, 7);
+select t.ok(not public.login_blocked('sara', '1.2.3.4'), '7 محاولات فاشلة: لسا مسموح');
+select public.log_login('sara', '1.2.3.4', false);
+select t.ok(public.login_blocked('SARA', '9.9.9.9'), 'المحاولة الثامنة تحظر الاسم مؤقتًا (بأي حروف)');
+select public.log_login('sara', '1.2.3.4', true);
+select t.ok(not public.login_blocked('sara', '1.2.3.4'), 'الدخول الناجح يمسح المحاولات');
+select public.log_login('user' || i, '5.5.5.5', false) from generate_series(1, 40) i;
+select t.ok(public.login_blocked('newuser', '5.5.5.5'), '40 محاولة من نفس الجهاز تحظره');
+
 \warn '== كل الاختبارات نجحت ✓'

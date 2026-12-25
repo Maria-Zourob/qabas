@@ -11,6 +11,11 @@ export default async function AccountPage() {
   return (
     <PlatformShell role={me.role} active="account" user={{ name: me.full_name, avatar: me.avatar_url, username: me.username }}>
       <PageHead title="حسابي" text={mustChange ? "اختر كلمة سر جديدة تحفظها أنت فقط." : "معلومات الدخول وكلمة السر."} />
+      {mustChange && (
+        <p className="pf-note" role="alert" style={{ maxWidth: 560, margin: 0 }}>
+          👋 أهلًا فيك! كلمة السر اللي وصلتك مؤقتة. اختر كلمة سر جديدة (8 أحرف أو أكثر) حتى تفتح صفحتك.
+        </p>
+      )}
       <section className="pf-card" style={{ maxWidth: 560 }}>
         <h2>معلومات الدخول</h2>
         <div style={{ display: "grid", gap: 10, fontSize: 15 }}>
@@ -26,7 +31,7 @@ export default async function AccountPage() {
       </section>
       <section className="pf-card" style={{ maxWidth: 560 }}>
         <h2>تغيير كلمة السر</h2>
-        <PasswordForm />
+        <PasswordForm next={mustChange ? (me.role === "student" ? "/student" : me.role === "mentor" ? "/mentor" : "/admin") : undefined} />
       </section>
     </PlatformShell>
   );

@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { changePasswordAction } from "@/app/(platform)/actions";
 
-export function PasswordForm() {
+export function PasswordForm({ next }: { next?: string }) {
   const router = useRouter();
   const [a, setA] = useState("");
   const [b, setB] = useState("");
@@ -22,7 +22,8 @@ export function PasswordForm() {
     setA("");
     setB("");
     setMsg({ ok: true, text: "تم تغيير كلمة السر ✓" });
-    router.refresh();
+    if (next) router.push(next);
+    else router.refresh();
   }
 
   return (
