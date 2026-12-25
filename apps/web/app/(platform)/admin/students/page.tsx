@@ -25,7 +25,7 @@ export default async function StudentsPage() {
       user={{ name: me?.full_name ?? "", avatar: me?.avatar_url }}
       counts={{ applications: stats.newApplications, messages: stats.unreadMessages }}
     >
-      <PageHead title="الطلاب والمجموعات" text={`${students.length} طلاب في ${groups.length} مجموعات · ${published} أسابيع منشورة`} />
+      <PageHead title="الطلاب والمجموعات" text={`${count(students.length, "طالب", "طالبان", "طلاب")} في ${count(groups.length, "مجموعة", "مجموعتان", "مجموعات")} · ${count(published, "أسبوع منشور", "أسبوعان منشوران", "أسابيع منشورة")}`} />
       {[
         ...groups,
         // الطلاب غير المربوطين بمجموعة (مثلًا: قُبلوا بدون اختيار مجموعة)
@@ -101,4 +101,11 @@ export default async function StudentsPage() {
       })}
     </PlatformShell>
   );
+}
+
+// العدد بصيغة عربية سليمة: طالب واحد · طالبان · 3 طلاب · 11 طالب
+function count(n: number, one: string, two: string, few: string) {
+  if (n === 1) return `${one} واحد`.replace("منشور واحد", "منشور").replace("مجموعة واحد", "مجموعة واحدة");
+  if (n === 2) return two;
+  return `${n} ${n <= 10 ? few : one}`;
 }
