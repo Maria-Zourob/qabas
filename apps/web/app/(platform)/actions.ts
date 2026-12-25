@@ -54,7 +54,9 @@ export async function loginAction(username: string, password: string, next?: str
     // next فقط إذا كان مسارًا داخليًا يخص نفس الدور
     const to = next && next.startsWith(home) ? next : home;
     return { ok: true, to };
-  } catch {
+  } catch (e) {
+    // السبب الحقيقي يظهر في Vercel ← Logs (بدون كلمة السر)
+    console.error("[login] failed:", u.includes("@") ? "email" : "username", e instanceof Error ? `${e.name}: ${e.message}` : e, (e as { code?: string })?.code ?? "");
     return { ok: false, error: "اسم المستخدم أو كلمة السر غير صحيحة" };
   }
 }
