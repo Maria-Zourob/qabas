@@ -3,6 +3,9 @@ import type { Application, Certificate, Group, Message, Profile, Submission, Tas
 
 const iso = (daysAgo: number, h = 10) => new Date(Date.UTC(2026, 11, 21 - daysAgo, h, 15)).toISOString();
 
+/** «اليوم» في البيانات التجريبية — ثابت حتى تبقى الأرقام والملخصات منطقية مهما مرّ الوقت */
+export const DEMO_NOW = new Date(Date.UTC(2026, 11, 21, 18, 0));
+
 export const mockWeeks: Week[] = [
   { id: "w1", number: 1, title: "أول خطوة: التسلسل", summary: "نرتّب الأوامر لنحرّك شخصية على الشاشة.", task: "اجعل شخصيتك تمشي وتقفز بترتيب صحيح.", video_url: null, published: true, created_at: iso(40) },
   { id: "w2", number: 2, title: "التكرار", summary: "نعيد خطوة دون أن نكتبها مرارًا.", task: "أضف حركة تتكرر: مطر يسقط أو نجمة تدور.", video_url: null, published: true, created_at: iso(33) },
@@ -75,6 +78,10 @@ export const mockSubmissions: Submission[] = [
   s("x9", "s4", 1, "سيارة في الشارع", "submitted"),
   s("x10", "s5", 1, "سمكة البحر", "reviewed", { mentor_feedback: "حركة السمكة ناعمة جدًا.", reviewed_by: "u-m2", reviewed_at: iso(21) }),
   s("x11", "s6", 1, "روبوت يرقص", "submitted"),
+  s("x12", "s4", 3, "النجمة الهاربة", "reviewed", { description: "نجمة تهرب من اللاعب كلما اقترب.", mentor_feedback: "فكرة ذكية للشرط!", reviewed_by: "u-m1", reviewed_at: iso(9) }),
+  s("x13", "s2", 4, "صياد الفقاعات", "reviewed", { mentor_feedback: "تحسّن واضح يا يوسف.", reviewed_by: "u-m1", reviewed_at: iso(5), created_at: iso(6), updated_at: iso(5) }),
+  s("x14", "s5", 3, "حديقة الأرقام", "reviewed", { mentor_feedback: "أحسنتِ يا جنى.", reviewed_by: "u-m2", reviewed_at: iso(9) }),
+  s("x15", "s6", 4, "المتاهة", "reviewed", { mentor_feedback: "متاهة ممتعة!", reviewed_by: "u-m2", reviewed_at: iso(3), created_at: iso(5), updated_at: iso(3) }),
 ];
 
 const a = (id: string, student_name: string, grade: 8 | 9, area: string, guardian_name: string, guardian_phone: string, status: Application["status"], days: number, extra: Partial<Application> = {}): Application => ({
@@ -103,6 +110,11 @@ export const mockApplications: Application[] = [
   a("a6", "زيد العطار", 9, "بيت حانون", "يوسف العطار", "0594567890", "waitlisted", 5),
   a("a7", "سارة أحمد", 8, "خان يونس", "أحمد سالم", "0595678901", "accepted", 20, { student_id: "s1" }),
   a("a8", "يوسف خليل", 9, "خان يونس", "خليل يوسف", "0596789012", "accepted", 20, { student_id: "s2" }),
+  a("a10", "ليان منصور", 8, "خان يونس", "رامي منصور", "0592223334", "accepted", 21, { student_id: "s3" }),
+  a("a11", "محمد أبو عودة", 9, "خان يونس", "إيمان أبو عودة", "0593334445", "accepted", 21, { student_id: "s4" }),
+  a("a12", "جنى حمدان", 8, "رفح", "وليد حمدان", "0594445556", "accepted", 21, { student_id: "s5" }),
+  a("a13", "آدم شبير", 9, "رفح", "هبة شبير", "0595556667", "accepted", 21, { student_id: "s6" }),
+  a("a14", "تالا النجار", 8, "دير البلح", "سامر النجار", "0596667778", "accepted", 21, { student_id: "s7" }),
   a("a9", "نور قديح", 8, "خان يونس", "سهى قديح", "0591112223", "rejected", 18, { notes: "خارج الفئة العمرية." }),
 ];
 
@@ -146,7 +158,7 @@ const t = (id: string, extra: Partial<Task>): Task => ({
 export const mockTasks: Task[] = [
   t("t1", {
     kind: "session_report", status: "done", title: "تقرير جلسة الأسبوع 3 — الشروط", group_id: "g1", week_id: "w3",
-    session_date: day(-12), present_ids: ["s1", "s2", "s3"],
+    session_date: day(-12), present_ids: ["s1", "s2", "s4"],
     covered: "شرحنا «إذا… وإلا» بلعبة جمع النجوم، وكل طالب أضاف شرطًا للعبته.",
     challenges: "انقطاع الكهرباء آخر نصف ساعة؛ أكملنا على الجوالات.",
     next_steps: "مراجعة سريعة للشروط في بداية الأسبوع القادم.",
@@ -164,10 +176,15 @@ export const mockTasks: Task[] = [
   t("t5", { kind: "prep", status: "todo", priority: "low", title: "تجهيز أمثلة إضافية للتكرار", due_date: day(-1) }),
   t("t6", {
     assignee_id: "u-m2", created_by: "u-m2", kind: "session_report", status: "in_review", title: "تقرير جلسة الأسبوع 4 — رفح", group_id: "g2", week_id: "w4",
-    session_date: day(-4), present_ids: ["s5", "s6", "s7"],
+    session_date: day(-4), present_ids: ["s5", "s6"],
     covered: "المتغيّرات من خلال لعبة سباق بسيطة.", challenges: "الإنترنت ضعيف في المكان.", next_steps: "تحميل الأدوات مسبقًا على الأجهزة.",
   }),
   t("t7", { assignee_id: "u-m2", created_by: "u-admin", kind: "prep", status: "in_progress", priority: "high", title: "تحميل Scratch على أجهزة مركز رفح", due_date: day(2) }),
+  // تقارير الأسابيع الأولى (معتمدة) — مصدر الحضور والإنذار المبكر
+  t("t9", { kind: "session_report", status: "done", title: "تقرير جلسة الأسبوع 1 — التسلسل", group_id: "g1", week_id: "w1", session_date: day(-26), present_ids: ["s1", "s2", "s3", "s4"], covered: "تعارف وأول لعبة.", rating: 4, reviewed_by: "u-admin", reviewed_at: iso(25) }),
+  t("t10", { kind: "session_report", status: "done", title: "تقرير جلسة الأسبوع 2 — التكرار", group_id: "g1", week_id: "w2", session_date: day(-19), present_ids: ["s1", "s2", "s3"], covered: "التكرار بلعبة المطر.", rating: 5, reviewed_by: "u-admin", reviewed_at: iso(18) }),
+  t("t11", { assignee_id: "u-m2", created_by: "u-m2", kind: "session_report", status: "done", title: "تقرير جلسة الأسبوع 1 — رفح", group_id: "g2", week_id: "w1", session_date: day(-25), present_ids: ["s5", "s6", "s7"], rating: 4, reviewed_by: "u-admin", reviewed_at: iso(24) }),
+  t("t12", { assignee_id: "u-m2", created_by: "u-m2", kind: "session_report", status: "done", title: "تقرير جلسة الأسبوع 3 — رفح", group_id: "g2", week_id: "w3", session_date: day(-11), present_ids: ["s5", "s6"], challenges: "تالا غابت بسبب السفر.", rating: 4, reviewed_by: "u-admin", reviewed_at: iso(10) }),
   t("t8", { assignee_id: "u-m2", created_by: "u-m2", kind: "other", status: "done", title: "تجهيز قائمة الطلاب وأرقام الأهالي", rating: 4, admin_note: "ممتاز", reviewed_by: "u-admin", reviewed_at: iso(20) }),
 ];
 

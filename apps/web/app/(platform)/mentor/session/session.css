@@ -1,0 +1,283 @@
+/* ===== وضع الجلسة — شاشة جوال بلمسات كبيرة ===== */
+body:has(.ss) { background: #faf5ed; }
+.ss {
+  --ink: #2a1e3a;
+  --plum: #4b2e83;
+  --flame: #f9b562;
+  --teal: #1e7f75;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 16px 160px;
+  background: #faf5ed;
+  color: var(--ink);
+  font-family: "Tajawal", sans-serif;
+}
+.ss *, .ss *::before, .ss *::after { box-sizing: border-box; }
+.ss button { font: inherit; cursor: pointer; }
+
+.ss-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 14px 16px;
+  background: rgba(250, 245, 237, 0.92);
+  backdrop-filter: blur(8px);
+  font-size: 15px;
+  color: #6a5a8c;
+}
+.ss-top b { color: var(--plum); }
+.ss-back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #ede5da;
+  font-size: 18px;
+  color: var(--plum);
+}
+.ss-clock {
+  margin-inline-start: auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--plum);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* قبل البدء */
+.ss-setup { display: flex; flex-direction: column; gap: 16px; padding-top: 28px; }
+.ss-hi { margin: 0; color: #6a5a8c; }
+.ss-setup h1 { margin: 0; font-family: "El Messiri", serif; font-size: 34px; color: var(--plum); }
+.ss-group { margin: 0; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid #ede5da; font-weight: 700; }
+.ss-note { margin: 0; font-size: 13px; color: #6a5a8c; text-align: center; }
+
+.ss-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: #4f4562; }
+.ss-field select,
+.ss-field input,
+.ss-field textarea {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #e2d8ca;
+  background: #fff;
+  font: inherit;
+  font-weight: 500;
+  font-size: 16px; /* 16px يمنع التكبير التلقائي على iPhone */
+  color: var(--ink);
+}
+.ss-field textarea { resize: vertical; line-height: 1.6; }
+.ss-field :focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+
+.ss-go {
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--plum);
+  color: #fff;
+  font-size: 18px !important;
+  font-weight: 800;
+  box-shadow: 0 10px 24px -12px rgba(75, 46, 131, 0.7);
+  transition: transform 0.15s;
+}
+.ss-go:active { transform: scale(0.98); }
+.ss-go:disabled { opacity: 0.65; }
+
+/* الكتل */
+.ss-block { margin-top: 18px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid #ede5da; }
+.ss-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ss-head h2 { margin: 0; font-family: "El Messiri", serif; font-size: 20px; color: var(--plum); }
+.ss-count { color: #6a5a8c; font-size: 14px; }
+.ss-count b { color: var(--ink); font-size: 18px; }
+.ss-mini {
+  margin-inline-start: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2d8ca;
+  background: #faf5ed;
+  color: var(--plum);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ss-mini.danger { margin: 0 auto; border: 0; background: none; color: #b42318; font-weight: 500; }
+
+.ss-restored {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #e2f4f1;
+  color: var(--teal);
+  font-weight: 700;
+}
+.ss-restored button { border: 0; background: none; color: inherit; font-size: 20px; }
+
+/* الحضور: بلاطات كبيرة */
+.ss-roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ss-kid {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 2px solid #ede5da;
+  background: #faf5ed;
+  color: #6a5a8c;
+  text-align: start;
+  transition: background-color 0.18s, border-color 0.18s, transform 0.12s;
+}
+.ss-kid:active { transform: scale(0.97); }
+.ss-kid.on { border-color: var(--teal); background: #e2f4f1; color: var(--ink); }
+.ss-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ece6f6;
+  color: var(--plum);
+  font-weight: 800;
+}
+.ss-face img { width: 100%; height: 100%; object-fit: cover; }
+.ss-kid.on .ss-face { background: var(--teal); color: #fff; }
+.ss-name { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.ss-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #d9cfc0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+.ss-kid.on .ss-tick { border-color: var(--teal); background: var(--teal); }
+
+/* المؤقت */
+.ss-timer { display: flex; align-items: center; gap: 18px; }
+.ss-ring {
+  --p: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: conic-gradient(var(--flame) calc(var(--p) * 360deg), #f3ece1 0);
+}
+.ss-ring span {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ss-ring.ring-done { animation: ss-pulse 0.9s ease-in-out infinite; }
+.ss-ring.ring-done span { color: #b86e12; font-size: 20px; }
+@keyframes ss-pulse { 50% { transform: scale(1.06); } }
+.ss-presets { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ss-chip {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid #f3d9b0;
+  background: #fff6e8;
+  color: #8a5410;
+  font-weight: 800;
+}
+.ss-chip.alt { border-color: #e2d8ca; background: #fff; color: #6a5a8c; font-weight: 600; }
+
+/* الصور */
+.ss-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ss-photos figure { position: relative; margin: 0; aspect-ratio: 1; border-radius: 14px; overflow: hidden; }
+.ss-photos img { width: 100%; height: 100%; object-fit: cover; }
+.ss-photos figure button {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 17, 56, 0.7);
+  color: #fff;
+}
+.ss-snap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 2px dashed #d9cfc0;
+  background: #faf5ed;
+  color: #6a5a8c;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ss-snap span { font-size: 24px; }
+.ss-hint { margin: 10px 0 0; font-size: 13px; color: #8a7da3; }
+
+.ss-block .ss-field + .ss-field { margin-top: 12px; }
+
+/* الشريط السفلي الثابت */
+.ss-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, #faf5ed 70%, rgba(250, 245, 237, 0));
+}
+.ss-warn { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fff1dc; color: #8a5410; font-size: 14px; font-weight: 700; }
+
+/* بعد الإرسال */
+.ss-done,
+.ss-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 18vh;
+  text-align: center;
+}
+.ss-done h1, .ss-empty h1 { margin: 0; font-family: "El Messiri", serif; color: var(--plum); font-size: 30px; }
+.ss-done p, .ss-empty p { margin: 0; color: #6a5a8c; line-height: 1.7; }
+.ss-done-flame { font-size: 64px; animation: ss-pulse 1.6s ease-in-out infinite; }
+.ss-done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; margin-top: 10px; }
+
+@media (min-width: 768px) {
+  .ss-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-ring.ring-done, .ss-done-flame { animation: none; }
+}

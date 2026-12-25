@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, fmtDate, PageHead, PlatformShell } from "@/components/platform/shell";
-import { getDashboardStats, listApplications, listMessages, listPendingReviews, getCurrentUser } from "@/lib/platform/data";
+import { AtRisk } from "@/components/platform/at-risk";
+import { getDashboardStats, getInsightInput, listApplications, listMessages, listPendingReviews, getCurrentUser } from "@/lib/platform/data";
+import { studentsAtRisk } from "@/lib/platform/insights";
 
 export const metadata: Metadata = { title: "لوحة الإدارة" };
 
@@ -15,6 +17,7 @@ export default async function AdminHome() {
     listMessages(),
     listPendingReviews(),
   ]);
+  const risks = me ? studentsAtRisk(await getInsightInput(me)) : [];
   const cards = [
     { label: "طلبات جديدة", value: stats.newApplications, href: "/admin/applications", hot: true },
     { label: "الطلاب", value: stats.students, href: "/admin/students" },
@@ -38,7 +41,8 @@ export default async function AdminHome() {
           </Link>
         ))}
       </div>
-      <div className="pf-two">
+      <AtRisk risks={risks} from={me?.full_name ?? "قبس"} showGroup limit={4} />
+      <div className="pf-two" style={{ marginTop: 22 }}>
         <section className="pf-card">
           <h2>
             آخر طلبات التسجيل <Link href="/admin/applications">عرض الكل ←</Link>

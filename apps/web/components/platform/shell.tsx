@@ -21,6 +21,8 @@ const ICONS = {
   week: I(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
   board: I(<><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="10" rx="1.5" /><rect x="17" y="4" width="4" height="13" rx="1.5" /></>),
   cert: I(<><rect x="3" y="4" width="18" height="12" rx="2" /><circle cx="12" cy="17" r="3" /><path d="M10.5 19.5L10 22l2-1 2 1-.5-2.5" /></>),
+  session: I(<><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></>),
+  chart: I(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
   key: I(<><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M15 8l2 2" /></>),
 };
 
@@ -33,9 +35,11 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode; key: str
     { key: "board", href: "/board", label: "لوحة العمل", icon: ICONS.board },
     { key: "weeks", href: "/admin/weeks", label: "الأسابيع والمهام", icon: ICONS.week },
     { key: "certificates", href: "/admin/certificates", label: "الشهادات", icon: ICONS.cert },
+    { key: "digest", href: "/admin/digest", label: "ملخص الأسبوع", icon: ICONS.chart },
   ],
   mentor: [
     { key: "home", href: "/mentor", label: "مجموعتي", icon: ICONS.users },
+    { key: "session", href: "/mentor/session", label: "وضع الجلسة", icon: ICONS.session },
     { key: "review", href: "/mentor#review", label: "تسليمات الطلاب", icon: ICONS.review },
     { key: "board", href: "/board?as=mentor", label: "لوحة العمل", icon: ICONS.board },
   ],
