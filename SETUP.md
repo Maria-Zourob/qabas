@@ -75,7 +75,9 @@ QABAS_FROM_EMAIL=onboarding@resend.dev
 4. Query جديد، ونفس الشيء للملف `supabase/migrations/20261221000003_board_certificates.sql` (لوحة العمل والشهادات).
 5. Query جديد، ونفس الشيء للملف `supabase/migrations/20261225000004_api_grants.sql` (صلاحيات الوصول — بدونه لا يُحفظ شيء).
 6. Query جديد، ونفس الشيء للملف `supabase/migrations/20261225000005_notifications.sql` (الإشعارات 🔔).
-7. Query جديد، ونفس الشيء للملف `supabase/seed.sql` (الأسابيع الستة + «المجموعة الأولى»). تقدري تعدّلي العناوين والمهام قبل التشغيل.
+7. Query جديد، ونفس الشيء للملف `supabase/migrations/20261225000006_security.sql` (حماية الدخول والصور — تفاصيله في SECURITY.md).
+8. Query جديد، ونفس الشيء للملف `supabase/migrations/20261225000007_game_likes.sql` (إعجابات معرض الألعاب).
+9. Query جديد، ونفس الشيء للملف `supabase/seed.sql` (الأسابيع الستة + «المجموعة الأولى»). تقدري تعدّلي العناوين والمهام قبل التشغيل.
 
 ✅ تحققي: من **Table Editor** لازم تشوفي الجداول:
 `profiles, groups, weeks, submissions, applications, messages, tasks, task_comments, certificates`
@@ -267,7 +269,7 @@ Vercel ← مشروع qabas ← تبويب **Analytics ← Enable**، وتبوي
 - [ ] دمجت التحديثات (PR واحد)
 - [ ] إيميل قبس جاهز
 - [ ] مفتاح Resend
-- [ ] مشروع Supabase + ملفات SQL الستة
+- [ ] مشروع Supabase + ملفات SQL الثمانية
 - [ ] أطفأت Confirm email و Allow sign up
 - [ ] حسابي admin
 - [ ] `.env.local` على اللاب
