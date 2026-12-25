@@ -18,6 +18,7 @@ export const Icon = {
   follow: svg(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5" /><path d="M17 8l2 2 3-3" /></>),
   other: svg(<><path d="M12 3v18M3 12h18" /></>),
   people: svg(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.3 3.5 5" /></>),
+  chart: svg(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
   clock: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   chat: svg(<><path d="M4 5h16v11H9l-5 4z" /></>),
   photo: svg(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 8" /></>),

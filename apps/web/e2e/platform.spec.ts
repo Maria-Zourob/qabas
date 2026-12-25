@@ -118,7 +118,8 @@ test.describe("لوحة العمل", () => {
     await ed.getByRole("button", { name: "إضافة" }).click();
     await expect(page.locator(".bd-col.c-todo .bd-card")).toHaveCount(3);
 
-    await page.locator('[data-card="t3"]').dragTo(page.locator(".bd-col.c-done"));
+    // الإفلات على رأس العمود: يبقى ظاهرًا مهما طال العمود
+    await page.locator('[data-card="t3"]').dragTo(page.locator(".bd-col.c-done header"));
     await expect(page.locator(".bd-toast")).toContainText("الإدارة فقط تعتمد");
     await expect(page.locator('.bd-col.c-in_progress [data-card="t3"]')).toBeVisible();
   });

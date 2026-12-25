@@ -111,3 +111,29 @@ test.describe("تقرير الأثر @mobile", () => {
     errors.expectNone();
   });
 });
+
+test.describe("لوحة العمل الذكية", () => {
+  test("الفلاتر السريعة تُحفظ في الرابط وتُمسح", async ({ page }) => {
+    await page.goto("/board");
+    const all = await page.locator(".bd-card").count();
+    await page.getByRole("button", { name: "بانتظار المراجعة" }).click();
+    await expect(page).toHaveURL(/quick=review/);
+    await expect(page.locator(".bd-card")).toHaveCount(2);
+    await page.reload();
+    await expect(page.locator(".bd-card")).toHaveCount(2);
+    await page.getByRole("button", { name: "مسح الفلاتر ×" }).click();
+    await expect(page.locator(".bd-card")).toHaveCount(all);
+    await expect(page).not.toHaveURL(/quick=/);
+  });
+
+  test("تقرير الشهر: مدربين وجلسات وتنزيل Excel", async ({ page }) => {
+    await page.goto("/board/report?month=2026-12");
+    await expect(page.getByRole("heading", { name: "تقرير الجلسات الشهري" })).toBeVisible();
+    await expect(page.locator(".rp-sessions tbody tr")).toHaveCount(5);
+    await expect(page.locator("table").first()).toContainText("سارة عياش");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "تنزيل Excel" }).click()]);
+    expect(dl.suggestedFilename()).toBe("qabas-sessions-2026-12.csv");
+    await page.goto("/board/report?month=2020-01");
+    await expect(page.getByText("لا تقارير جلسات")).toBeVisible();
+  });
+});
