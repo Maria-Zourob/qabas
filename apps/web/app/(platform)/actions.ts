@@ -24,6 +24,7 @@ import { redirect } from "next/navigation";
 import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { demoNotices, type Notice } from "@/lib/platform/notifications";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -529,5 +530,38 @@ export async function likeGameAction(id: string): Promise<Result<{ likes: number
   } catch (e) {
     console.error("[like]", e instanceof Error ? e.message : e);
     return { ok: false, error: "ما قدرنا نسجّل الإعجاب، جرّب بعد شوي" };
+  }
+}
+
+/* ------------------------------ الإشعارات ------------------------------ */
+
+export async function getNotificationsAction(demoRole: "admin" | "mentor" | "student" = "student"): Promise<Result<{ items: Notice[] }>> {
+  if (DEMO) return { ok: true, items: demoNotices(demoRole) };
+  try {
+    const db = await createClient();
+    const { data, error } = await db
+      .from("notifications")
+      .select("id, kind, title, body, link, read_at, created_at")
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) throw new Error(error.message);
+    return { ok: true, items: (data ?? []) as Notice[] };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** بدون ids = تعليم الكل كمقروء */
+export async function markNotificationsReadAction(ids?: string[]): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const db = await createClient();
+    let q = db.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+    if (ids?.length) q = q.in("id", ids);
+    const { error } = await q;
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
   }
 }

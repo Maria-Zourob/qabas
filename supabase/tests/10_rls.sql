@@ -259,4 +259,55 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2
 select t.eq((select count(*) from public.like_counts(array[:'sara_game'::uuid])), 0, 'وطالب آخر لا يرى أرقام غيره');
 reset role;
 
+\warn '== الإشعارات'
+truncate public.notifications;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+update public.weeks set published = true where number = 2;
+reset role;
+select t.eq((select count(*) from public.notifications where kind = 'week_published'), 3, 'نشر أسبوع يُشعر كل الطلاب');
+select t.eq((select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-0000000000a1'), 0, 'ولا يُشعر من نشره');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+insert into public.submissions (student_id, week_id, title) values (auth.uid(), '20000000-0000-0000-0000-000000000002', 'النجمة الهاربة');
+select t.eq((select count(*) from public.notifications), 1, 'الطالب يرى إشعاراته فقط');
+select t.eq(t.affected($$update public.notifications set read_at = now()$$), 1, 'الطالب يعلّم إشعاره مقروءًا');
+select t.throws($$update public.notifications set title = 'x'$$, 'ولا يغيّر نص الإشعار');
+select t.throws($$insert into public.notifications (user_id, kind, title) values (auth.uid(), 'x', 'x')$$, 'ولا ينشئ إشعارًا بيده');
+select t.throws($$select public.notify(array['00000000-0000-0000-0000-0000000000a1'::uuid], 'x', 'x', null, '/x')$$, 'ولا يرسل إشعارًا لغيره');
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select t.ok((select title from public.notifications where kind = 'submission_new') = 'تسليم جديد من سارة', 'مدرب المجموعة يُشعَر بالتسليم');
+update public.submissions set status = 'reviewed', mentor_feedback = 'فكرة ذكية' where title = 'النجمة الهاربة';
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', false);
+select t.eq((select count(*) from public.notifications), 0, 'مدرب مجموعة أخرى لا يُشعَر');
+reset role;
+select t.ok((select body like '%فكرة ذكية%' from public.notifications where kind = 'submission_reviewed'
+  and user_id = '00000000-0000-0000-0000-0000000000c1'), 'الطالب يُشعَر بالمراجعة مع كلمة المدرب');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+insert into public.tasks (title, assignee_id) values ('تقرير تجريبي للإشعار', auth.uid());
+update public.tasks set status = 'in_review' where title = 'تقرير تجريبي للإشعار';
+reset role;
+select t.eq((select count(*) from public.notifications where kind = 'task_review' and user_id = '00000000-0000-0000-0000-0000000000a1'), 1,
+  'الإدارة تُشعَر بمهمة بانتظار المراجعة');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+insert into public.task_comments (task_id, author_id, body)
+select id, auth.uid(), 'ممتاز، بس أضف صورة' from public.tasks where title = 'تقرير تجريبي للإشعار';
+reset role;
+select t.eq((select count(*) from public.notifications where kind = 'task_comment' and user_id = '00000000-0000-0000-0000-0000000000b1'), 1,
+  'المدرب يُشعَر بملاحظة الإدارة على مهمته');
+
+select set_config('request.jwt.claim.sub', '', false);  -- مثل نموذج الموقع: بدون مستخدم
+insert into public.messages (kind, name, body) values ('contact', 'زائر', 'مرحبا');
+select t.eq((select count(*) from public.notifications where kind = 'message_new'), 1, 'رسالة من الموقع تُشعر الإدارة');
+
 \warn '== كل الاختبارات نجحت ✓'

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/(platform)/actions";
 import { DEMO } from "@/lib/platform/env";
+import { Bell } from "./bell";
 
 type Role = "admin" | "mentor" | "student";
 
@@ -76,13 +77,16 @@ export function PlatformShell({
   return (
     <div className="pf" dir="rtl">
       <aside className="pf-side">
-        <Link href="/" className="pf-brand" aria-label="موقع قبس">
+        <div className="pf-top">
+          <Link href="/" className="pf-brand" aria-label="موقع قبس">
           <img src="/brand/logo-mark.svg" alt="قبس" />
           <span>
             <b>منصة قبس</b>
             {ROLE_LABEL[role]}
           </span>
         </Link>
+          <Bell role={role} />
+        </div>
         <nav className="pf-nav" aria-label="قائمة المنصة">
           {[...NAV[role], ACCOUNT].map((n) => (
             <Link key={n.key} href={n.key === "portfolio" ? `/portfolio/${user.username ?? ""}` : n.href} aria-current={n.key === active ? "page" : undefined}>

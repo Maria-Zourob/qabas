@@ -263,7 +263,8 @@ function ShareCard({ me, likes }: { me: Person; likes: number }) {
         ملف إنجازك خاص الآن، يراه أنت ومدربك فقط. بعد موافقة ولي أمرك تقدر الإدارة تنشره، وتشاركه مع أهلك وأصحابك.
       </div>
     );
-  const url = typeof window !== "undefined" ? `${window.location.origin}/portfolio/${me.username}` : `/portfolio/${me.username}`;
+  // نفس الرابط على السيرفر والمتصفح (بدون window) حتى لا يختلف الـ HTML
+  const url = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://qabas-seven.vercel.app").replace(/\/$/, "")}/portfolio/${me.username}`;
   const msg = `هذا ملف إنجازي في قبس، فيه الألعاب اللي بنيتها 🎮\n${url}`;
   return (
     <section className="pf-card st-share">
