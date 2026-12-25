@@ -19,7 +19,7 @@ import {
   type TaskStatus,
 } from "@qabas/shared";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -505,5 +505,29 @@ export async function sendDigestAction(): Promise<Result<{ sent: boolean }>> {
     return sent ? { ok: true, sent } : { ok: false, error: "مفاتيح Resend غير مضبوطة بعد (SETUP.md الخطوة 2)" };
   } catch (e) {
     return fail(e);
+  }
+}
+
+/* ------------------------------ معرض الألعاب ------------------------------ */
+
+/** إعجاب الزائر أو إلغاؤه. الزائر يُعرف بمعرّف عشوائي في كوكي — بدون أي بيانات شخصية. */
+export async function likeGameAction(id: string): Promise<Result<{ likes: number | null }>> {
+  if (!/^[0-9a-z-]{2,40}$/i.test(id)) return { ok: false, error: "لعبة غير معروفة" };
+  if (DEMO) return { ok: true, likes: null };
+  const jar = await cookies();
+  let voter = jar.get("qabas_voter")?.value;
+  if (!voter || !/^[0-9a-f]{32}$/.test(voter)) {
+    voter = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    jar.set("qabas_voter", voter, { httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365, path: "/" });
+  }
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  try {
+    const { data, error } = await createAdminClient().rpc("toggle_like", { sub: id, v: voter, client_ip: ip });
+    if (error) throw new Error(error.message);
+    if (data === null) return { ok: false, error: "ما قدرنا نسجّل الإعجاب، جرّب بعد شوي" };
+    return { ok: true, likes: Number(data) };
+  } catch (e) {
+    console.error("[like]", e instanceof Error ? e.message : e);
+    return { ok: false, error: "ما قدرنا نسجّل الإعجاب، جرّب بعد شوي" };
   }
 }

@@ -236,5 +236,27 @@ select public.log_login('sara', '1.2.3.4', true);
 select t.ok(not public.login_blocked('sara', '1.2.3.4'), 'الدخول الناجح يمسح المحاولات');
 select public.log_login('user' || i, '5.5.5.5', false) from generate_series(1, 40) i;
 select t.ok(public.login_blocked('newuser', '5.5.5.5'), '40 محاولة من نفس الجهاز تحظره');
+\warn '== إعجابات معرض الألعاب'
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+select id as sara_game from public.submissions where student_id = '00000000-0000-0000-0000-0000000000c1' and status = 'reviewed' limit 1 \gset
+select id as omar_game from public.submissions where student_id = '00000000-0000-0000-0000-0000000000c2' limit 1 \gset
+update public.profiles set public_portfolio = false where username = 'sara';
+select t.ok(public.toggle_like(:'sara_game', 'voter-aaaaaaaaaaaaaaaa', '1.1.1.1') is null, 'لا إعجاب قبل موافقة الأهل على النشر');
+update public.profiles set public_portfolio = true where username in ('sara', 'omar');
+select t.eq(public.toggle_like(:'sara_game', 'voter-aaaaaaaaaaaaaaaa', '1.1.1.1'), 1, 'زائر يعجب بلعبة منشورة');
+select t.eq(public.toggle_like(:'sara_game', 'voter-bbbbbbbbbbbbbbbb', '1.1.1.2'), 2, 'زائر ثاني يعجب');
+select t.eq(public.toggle_like(:'sara_game', 'voter-aaaaaaaaaaaaaaaa', '1.1.1.1'), 1, 'الضغط مرة ثانية يلغي الإعجاب');
+select t.ok(public.toggle_like(:'omar_game', 'voter-aaaaaaaaaaaaaaaa', '1.1.1.1') is null, 'لعبة لم تُراجع بعد لا تُعجب');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+select t.throws($$select count(*) from public.game_likes$$, 'لا أحد يقرأ جدول الإعجابات مباشرة');
+select t.throws($$select public.toggle_like(gen_random_uuid(), 'voter-cccccccccccccccc', null)$$, 'ولا يضغط إعجاب من المتصفح مباشرة');
+select t.eq((select likes from public.like_counts(array[:'sara_game'::uuid])), 1::bigint, 'الطالبة ترى عدد إعجابات لعبتها');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+select t.eq((select count(*) from public.like_counts(array[:'sara_game'::uuid])), 0, 'وطالب آخر لا يرى أرقام غيره');
+reset role;
 
 \warn '== كل الاختبارات نجحت ✓'

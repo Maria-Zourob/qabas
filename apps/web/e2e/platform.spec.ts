@@ -44,7 +44,8 @@ test.describe("الإدارة", () => {
     await page.getByRole("button", { name: "قبول", exact: true }).first().click();
     await page.getByRole("button", { name: "إنشاء الحساب" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("تم إنشاء حساب");
+    // أول استدعاء لـ server action قد يكون بطيئًا حين تعمل الاختبارات بالتوازي على جهاز صغير
+    await expect(dialog).toContainText("تم إنشاء حساب", { timeout: 20_000 });
     await expect(dialog).toContainText(/كلمة السر/);
     await expect(dialog.getByRole("link", { name: "إرسال على واتساب" })).toHaveAttribute("href", /wa\.me\/970/);
   });

@@ -820,3 +820,5 @@ a.pf-stat:hover {
 .dg-err { margin: 12px 0 0; color: #b42318; font-weight: 700; }
 @media (max-width: 860px) { .dg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .dg-acts .pf-btn { flex: 1 1 100%; } }
+.st-likes { margin: 8px 0 0; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fdecef; color: #b8475c; font-size: 13.5px; }
+.st-likes b { font-size: 15px; }

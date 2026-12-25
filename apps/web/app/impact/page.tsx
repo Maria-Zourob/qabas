@@ -107,7 +107,9 @@ export default async function ImpactPage() {
             {s.showcase.length > 0 && (
               <section className="im-card im-games">
                 <h2>من ألعاب طلابنا</h2>
-                <p className="im-muted">من ملفات إنجاز نشرها الطلاب بموافقة أهاليهم — بالاسم الأول فقط.</p>
+                <p className="im-muted">
+                  من ملفات إنجاز نشرها الطلاب بموافقة أهاليهم — بالاسم الأول فقط. <Link href="/games" className="im-more">كل الألعاب ←</Link>
+                </p>
                 <div className="im-game-grid">
                   {s.showcase.map((g, i) => (
                     <Link key={i} href={`/portfolio/${g.username}`} className="im-game">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { NAV, SITE } from "./nav";
 
-const footerLinks = NAV.filter((n) => n.key !== "team");
+const footerLinks = [...NAV.filter((n) => n.key !== "team"), { key: "games", label: "ألعاب طلابنا", href: "/games" }];
 
 // التخطيط كله في globals.css (قسم «الفوتر»): شبكة على الشاشات العريضة، وكل شيء في المنتصف على الجوال
 export function SiteFooter() {
