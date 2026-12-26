@@ -19,12 +19,17 @@ import {
   type TaskStatus,
 } from "@qabas/shared";
 import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { demoNotices, type Notice } from "@/lib/platform/notifications";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+
+/** صور فقط (JPEG/PNG/WebP) — التطبيق يضغطها WebP قبل الرفع */
+const isImage = (f: Blob) => ["image/webp", "image/jpeg", "image/png", ""].includes(f.type);
 
 const fail = (e: unknown): { ok: false; error: string } => ({
   ok: false,
@@ -46,17 +51,48 @@ const DEMO_HOME: Record<string, string> = { maria: "/admin", abdulrahman: "/ment
 export async function loginAction(username: string, password: string, next?: string): Promise<Result<{ to: string }>> {
   const u = username.trim().toLowerCase();
   if (DEMO) return { ok: true, to: DEMO_HOME[u] ?? "/student" };
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  // منع تخمين كلمات السر: 8 محاولات فاشلة لنفس الاسم خلال 15 دقيقة توقفه مؤقتًا
+  if (await loginGuard("check", u, ip)) {
+    return { ok: false, error: "محاولات كثيرة. استنى 15 دقيقة وجرّب مرة ثانية، أو تواصل مع مدربك." };
+  }
+  const db = await createClient();
   try {
-    const db = await createClient();
     await api.signIn(db, { username: u, password }, INTERNAL_EMAIL_DOMAIN);
+  } catch (e) {
+    // السبب الحقيقي يظهر في Vercel ← Logs (بدون كلمة السر)
+    console.error("[login] failed:", u.includes("@") ? "email" : "username", e instanceof Error ? `${e.name}: ${e.message}` : e, (e as { code?: string })?.code ?? "");
+    await loginGuard("fail", u, ip);
+    return { ok: false, error: "اسم المستخدم أو كلمة السر غير صحيحة" };
+  }
+  await loginGuard("ok", u, ip);
+  try {
     const me = await api.getMyProfile(db);
     const home = HOME[me?.role ?? "student"];
     // next فقط إذا كان مسارًا داخليًا يخص نفس الدور
     const to = next && next.startsWith(home) ? next : home;
     return { ok: true, to };
-  } catch {
-    return { ok: false, error: "اسم المستخدم أو كلمة السر غير صحيحة" };
+  } catch (e) {
+    console.error("[login] profile:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "دخلت، بس ما قدرنا نجيب ملفك. حدّث الصفحة أو تواصل مع الفريق." };
   }
+}
+
+/** سجل محاولات الدخول (migration 0006). لو الجدول مش موجود بعد، ما نوقف الدخول. */
+async function loginGuard(op: "check" | "fail" | "ok", u: string, ip: string | null): Promise<boolean> {
+  try {
+    const admin = createAdminClient();
+    if (op === "check") {
+      const { data, error } = await admin.rpc("login_blocked", { u, client_ip: ip });
+      if (error) throw error;
+      return data === true;
+    }
+    const { error } = await admin.rpc("log_login", { u, client_ip: ip, success: op === "ok" });
+    if (error) throw error;
+  } catch (e) {
+    console.warn("[login] guard skipped:", e instanceof Error ? e.message : (e as { message?: string })?.message ?? e);
+  }
+  return false;
 }
 
 export async function logoutAction() {
@@ -94,9 +130,10 @@ export async function setApplicationStatusAction(id: string, status: Exclude<App
 
 // كلمة سر سهلة القراءة على الجوال: كلمة + 4 أرقام
 function tempPassword() {
-  const words = ["qabas", "shoala", "nour", "fikra", "lueba", "najma", "sahm", "qamar"];
+  // كلمة + 6 أرقام: سهلة الكتابة على الجوال وصعبة التخمين (~14 مليون احتمال، ومع حد المحاولات)
+  const words = ["qabas", "shoala", "nour", "fikra", "lueba", "najma", "sahm", "qamar", "bahr", "zaytun", "nakhla", "sama", "warda", "tair", "kawkab", "fajr"];
   const n = crypto.getRandomValues(new Uint32Array(2));
-  return `${words[n[0] % words.length]}${1000 + (n[1] % 9000)}`;
+  return `${words[n[0] % words.length]}${100000 + (n[1] % 900000)}`;
 }
 
 /** قبول طلب = إنشاء حساب الطالب. كلمة السر ترجع مرة واحدة ولا تُحفظ في أي مكان */
@@ -192,6 +229,9 @@ export async function saveSubmissionAction(form: FormData): Promise<Result> {
   try {
     const { db } = await requireRole(["student"]);
     const cover = form.get("cover");
+    if (cover instanceof Blob && cover.size && (cover.size > 2_000_000 || !isImage(cover))) {
+      return { ok: false, error: "صورة اللعبة لازم تكون صورة أصغر من 2MB" };
+    }
     await api.saveSubmission(db, v.data, cover instanceof Blob && cover.size ? cover : undefined);
     revalidatePath("/student");
     return { ok: true };
@@ -204,6 +244,7 @@ export async function uploadAvatarAction(form: FormData): Promise<Result> {
   const file = form.get("avatar");
   if (!(file instanceof Blob) || !file.size) return { ok: false, error: "اختر صورة" };
   if (file.size > 1_000_000) return { ok: false, error: "الصورة كبيرة، جرّب صورة أصغر" };
+  if (!isImage(file)) return { ok: false, error: "الملف لازم يكون صورة" };
   if (DEMO) return { ok: true };
   try {
     const { db } = await requireRole(["admin", "mentor", "student"]);
@@ -387,6 +428,7 @@ export async function uploadTaskPhotoAction(form: FormData): Promise<Result<{ pa
   const file = form.get("photo");
   if (!(file instanceof Blob) || !file.size) return { ok: false, error: "اختر صورة" };
   if (file.size > 1_500_000) return { ok: false, error: "الصورة كبيرة" };
+  if (!isImage(file)) return { ok: false, error: "الملف لازم يكون صورة" };
   if (DEMO) return { ok: true, path: "", url: "" };
   try {
     const { db, me } = await requireRole(["admin", "mentor"]);
@@ -462,6 +504,63 @@ export async function sendDigestAction(): Promise<Result<{ sent: boolean }>> {
     const d = weekDigest(await getInsightInput({ ...me, avatar_url: null }));
     const sent = await sendEmail(digestEmail(d));
     return sent ? { ok: true, sent } : { ok: false, error: "مفاتيح Resend غير مضبوطة بعد (SETUP.md الخطوة 2)" };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ معرض الألعاب ------------------------------ */
+
+/** إعجاب الزائر أو إلغاؤه. الزائر يُعرف بمعرّف عشوائي في كوكي — بدون أي بيانات شخصية. */
+export async function likeGameAction(id: string): Promise<Result<{ likes: number | null }>> {
+  if (!/^[0-9a-z-]{2,40}$/i.test(id)) return { ok: false, error: "لعبة غير معروفة" };
+  if (DEMO) return { ok: true, likes: null };
+  const jar = await cookies();
+  let voter = jar.get("qabas_voter")?.value;
+  if (!voter || !/^[0-9a-f]{32}$/.test(voter)) {
+    voter = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    jar.set("qabas_voter", voter, { httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365, path: "/" });
+  }
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  try {
+    const { data, error } = await createAdminClient().rpc("toggle_like", { sub: id, v: voter, client_ip: ip });
+    if (error) throw new Error(error.message);
+    if (data === null) return { ok: false, error: "ما قدرنا نسجّل الإعجاب، جرّب بعد شوي" };
+    return { ok: true, likes: Number(data) };
+  } catch (e) {
+    console.error("[like]", e instanceof Error ? e.message : e);
+    return { ok: false, error: "ما قدرنا نسجّل الإعجاب، جرّب بعد شوي" };
+  }
+}
+
+/* ------------------------------ الإشعارات ------------------------------ */
+
+export async function getNotificationsAction(demoRole: "admin" | "mentor" | "student" = "student"): Promise<Result<{ items: Notice[] }>> {
+  if (DEMO) return { ok: true, items: demoNotices(demoRole) };
+  try {
+    const db = await createClient();
+    const { data, error } = await db
+      .from("notifications")
+      .select("id, kind, title, body, link, read_at, created_at")
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) throw new Error(error.message);
+    return { ok: true, items: (data ?? []) as Notice[] };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** بدون ids = تعليم الكل كمقروء */
+export async function markNotificationsReadAction(ids?: string[]): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const db = await createClient();
+    let q = db.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+    if (ids?.length) q = q.in("id", ids);
+    const { error } = await q;
+    if (error) throw new Error(error.message);
+    return { ok: true };
   } catch (e) {
     return fail(e);
   }

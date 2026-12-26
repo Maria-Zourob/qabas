@@ -383,3 +383,96 @@ export async function getInsightInput(scope: Person | "system"): Promise<Insight
     now: new Date(),
   };
 }
+
+/* ------------------------------ معرض الألعاب ------------------------------ */
+// ألعاب تمت مراجعتها لطلاب ملفاتهم منشورة (موافقة الأهل) — بالاسم الأول فقط.
+
+export type GalleryGame = {
+  id: string;
+  title: string;
+  description: string | null;
+  game_url: string | null;
+  cover_url: string | null;
+  week_number: number;
+  week_title: string;
+  first_name: string;
+  username: string;
+  likes: number;
+  reviewed_at: string | null;
+};
+
+export async function getGallery(): Promise<GalleryGame[]> {
+  if (DEMO) {
+    const pub = mockProfiles.filter((p) => p.role === "student" && p.public_portfolio && p.username);
+    return mockSubmissions
+      .filter((s) => s.status === "reviewed" && pub.some((p) => p.id === s.student_id))
+      .map((s, i) => {
+        const st = pub.find((p) => p.id === s.student_id)!;
+        const w = mockWeeks.find((x) => x.id === s.week_id)!;
+        return {
+          id: s.id,
+          title: s.title,
+          description: s.description,
+          game_url: s.game_url,
+          cover_url: null,
+          week_number: w.number,
+          week_title: w.title,
+          first_name: firstName(st.full_name),
+          username: st.username!,
+          likes: [12, 7, 21, 4, 9, 15][i % 6],
+          reviewed_at: s.reviewed_at,
+        };
+      })
+      .sort((a, b) => (b.reviewed_at ?? "").localeCompare(a.reviewed_at ?? ""));
+  }
+  const admin = createAdminClient();
+  const { data: students } = await admin.from("profiles").select("id, full_name, username").eq("role", "student").eq("public_portfolio", true);
+  const pub = (students ?? []).filter((s) => s.username);
+  if (!pub.length) return [];
+  const [{ data: subs }, weeks] = await Promise.all([
+    admin
+      .from("submissions")
+      .select("id, student_id, week_id, title, description, game_url, cover_path, reviewed_at")
+      .eq("status", "reviewed")
+      .in("student_id", pub.map((s) => s.id))
+      .order("reviewed_at", { ascending: false })
+      .limit(120),
+    api.listWeeks(admin),
+  ]);
+  const list = subs ?? [];
+  const [covers, likes] = await Promise.all([
+    signPaths("submissions", list.map((s) => s.cover_path)),
+    list.length ? admin.rpc("like_counts", { ids: list.map((s) => s.id) }).then((r) => (r.data ?? []) as { submission_id: string; likes: number }[]) : Promise.resolve([]),
+  ]);
+  return list.map((s) => {
+    const st = pub.find((p) => p.id === s.student_id)!;
+    const w = weeks.find((x) => x.id === s.week_id);
+    return {
+      id: s.id,
+      title: s.title,
+      description: s.description,
+      game_url: s.game_url,
+      cover_url: s.cover_path ? (covers.get(s.cover_path) ?? null) : null,
+      week_number: w?.number ?? 0,
+      week_title: w?.title ?? "",
+      first_name: firstName(st.full_name),
+      username: st.username!,
+      likes: Number(likes.find((l) => l.submission_id === s.id)?.likes ?? 0),
+      reviewed_at: s.reviewed_at,
+    };
+  });
+}
+
+/** مجموع إعجابات ألعاب الطالب (يظهر في صفحته — تحفيز) */
+export async function getMyLikes(studentId: string): Promise<number> {
+  if (DEMO) return mockProfiles.find((p) => p.id === studentId)?.public_portfolio ? 44 : 0;
+  try {
+    const client = await db();
+    const { data: subs } = await client.from("submissions").select("id").eq("student_id", studentId).eq("status", "reviewed");
+    if (!subs?.length) return 0;
+    const { data } = await client.rpc("like_counts", { ids: subs.map((s) => s.id) });
+    return ((data ?? []) as { likes: number }[]).reduce((n, r) => n + Number(r.likes), 0);
+  } catch {
+    return 0; // قبل تشغيل migration 0007
+  }
+}

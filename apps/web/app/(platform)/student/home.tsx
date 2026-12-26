@@ -24,12 +24,14 @@ export function StudentHome({
   subs: initial,
   mustChange,
   certificateCode,
+  likes = 0,
 }: {
   me: Person;
   weeks: Week[];
   subs: SubmissionWithWeek[];
   mustChange: boolean;
   certificateCode: string | null;
+  likes?: number;
 }) {
   const [subs, setSubs] = useState(initial);
   const [avatar, setAvatar] = useState<string | null>(me.avatar_url ?? null);
@@ -169,7 +171,7 @@ export function StudentHome({
           </a>
         </section>
       )}
-      <ShareCard me={me} />
+      <ShareCard me={me} likes={likes} />
 
       {current && (
         <section className="pf-card">
@@ -252,7 +254,7 @@ export function StudentHome({
   );
 }
 
-function ShareCard({ me }: { me: Person }) {
+function ShareCard({ me, likes }: { me: Person; likes: number }) {
   const [copied, setCopied] = useState(false);
   if (!me.username) return null;
   if (!me.public_portfolio)
@@ -261,15 +263,21 @@ function ShareCard({ me }: { me: Person }) {
         ملف إنجازك خاص الآن، يراه أنت ومدربك فقط. بعد موافقة ولي أمرك تقدر الإدارة تنشره، وتشاركه مع أهلك وأصحابك.
       </div>
     );
-  const url = typeof window !== "undefined" ? `${window.location.origin}/portfolio/${me.username}` : `/portfolio/${me.username}`;
+  // نفس الرابط على السيرفر والمتصفح (بدون window) حتى لا يختلف الـ HTML
+  const url = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://qabas-seven.vercel.app").replace(/\/$/, "")}/portfolio/${me.username}`;
   const msg = `هذا ملف إنجازي في قبس، فيه الألعاب اللي بنيتها 🎮\n${url}`;
   return (
     <section className="pf-card st-share">
       <div>
         <b>ملف إنجازك منشور ✨</b>
         <p className="pf-muted" style={{ margin: "4px 0 0" }}>
-          شاركه مع أهلك وأصحابك.
+          شاركه مع أهلك وأصحابك. ألعابك كمان بتظهر في <a href="/games" style={{ color: "#4b2e83", fontWeight: 700 }}>معرض الألعاب</a>.
         </p>
+        {likes > 0 && (
+          <p className="st-likes">
+            ❤️ <b>{likes}</b> {likes === 1 ? "إعجاب" : likes === 2 ? "إعجابين" : likes <= 10 ? "إعجابات" : "إعجاب"} على ألعابك من زوار المعرض
+          </p>
+        )}
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button

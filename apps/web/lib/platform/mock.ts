@@ -39,8 +39,8 @@ export const mockProfiles: Profile[] = [
   p("s2", "يوسف خليل", "yousef", { grade: 9 }),
   p("s3", "ليان منصور", "layan"),
   p("s4", "محمد أبو عودة", "mohammad", { grade: 9 }),
-  p("s5", "جنى حمدان", "jana", { group_id: "g2", area: "رفح" }),
-  p("s6", "آدم شبير", "adam", { group_id: "g2", area: "رفح", grade: 9 }),
+  p("s5", "جنى حمدان", "jana", { group_id: "g2", area: "رفح", public_portfolio: true }),
+  p("s6", "آدم شبير", "adam", { group_id: "g2", area: "رفح", grade: 9, public_portfolio: true }),
   p("s7", "تالا النجار", "tala", { group_id: "g2", area: "دير البلح" }),
 ];
 

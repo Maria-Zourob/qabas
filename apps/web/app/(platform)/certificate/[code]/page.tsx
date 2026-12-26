@@ -12,7 +12,8 @@ type Props = { params: Promise<{ code: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await verifyCertificate((await params).code);
-  return { title: c ? `شهادة ${c.full_name.split(" ")[0]} — قبس` : "شهادة" };
+  // الشهادة فيها اسم طفل كامل: تُفتح برابطها فقط، ولا تظهر في محركات البحث
+  return { title: c ? `شهادة ${c.full_name.split(" ")[0]} — قبس` : "شهادة", robots: { index: false, follow: false } };
 }
 
 const COUNT = ["", "أسبوع واحد", "أسبوعين", "ثلاثة أسابيع", "أربعة أسابيع", "خمسة أسابيع", "ستة أسابيع", "سبعة أسابيع", "ثمانية أسابيع"];

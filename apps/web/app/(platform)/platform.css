@@ -820,3 +820,34 @@ a.pf-stat:hover {
 .dg-err { margin: 12px 0 0; color: #b42318; font-weight: 700; }
 @media (max-width: 860px) { .dg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .dg-acts .pf-btn { flex: 1 1 100%; } }
+.st-likes { margin: 8px 0 0; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fdecef; color: #b8475c; font-size: 13.5px; }
+.st-likes b { font-size: 15px; }
+
+
+/* ===== جرس الإشعارات ===== */
+.pf-side { z-index: 30; } /* حتى تطلع قائمة الإشعارات فوق بطاقات الصفحة */
+.pf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nt { position: relative; flex: none; }
+.nt-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ede5da; background: #faf5ed; color: #4b2e83; cursor: pointer; transition: background-color 0.2s; }
+.nt-btn:hover, .nt-btn[aria-expanded="true"] { background: #ece6f6; }
+.nt-dot { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #e5484d; color: #fff; font: 700 11px/19px "Tajawal", sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.nt-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 70; width: 370px; max-height: min(520px, 75vh); display: flex; flex-direction: column; border-radius: 20px; background: #fff; border: 1px solid #ede5da; box-shadow: 0 24px 60px -20px rgba(34, 19, 63, 0.35); overflow: hidden; animation: pfUp 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.nt-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #f3ede4; }
+.nt-panel header b { font-family: "El Messiri", serif; font-size: 17px; color: #2a1e3a; }
+.nt-panel header button { border: 0; background: none; color: #4b2e83; font: 700 13px "Tajawal", sans-serif; cursor: pointer; }
+.nt-panel ul { margin: 0; padding: 6px; list-style: none; overflow-y: auto; }
+.nt-item { width: 100%; display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 0; border-radius: 14px; background: none; text-align: start; font-family: "Tajawal", sans-serif; cursor: pointer; position: relative; }
+.nt-item:hover { background: #faf5ed; }
+.nt-item.new { background: #f7f3fc; }
+.nt-item.new::after { content: ""; position: absolute; top: 18px; inset-inline-end: 12px; width: 8px; height: 8px; border-radius: 50%; background: #4b2e83; }
+.nt-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: #fff; border: 1px solid #ede5da; font-size: 17px; }
+.nt-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-inline-end: 14px; }
+.nt-txt b { font-size: 14px; color: #2a1e3a; }
+.nt-txt span { font-size: 13px; color: #4f4562; line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nt-txt small { font-size: 12px; color: #8a7da3; }
+.nt-empty { margin: 0; padding: 34px 18px; text-align: center; color: #6a5a8c; }
+@media (max-width: 860px) {
+  .pf-top { flex: none; gap: 6px; }
+  .nt-btn { width: 36px; height: 36px; }
+  .nt-panel { position: fixed; top: 62px; right: 10px; left: 10px; width: auto; }
+}

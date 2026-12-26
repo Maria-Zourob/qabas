@@ -82,3 +82,4 @@
   .im-flame { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .im-num::before, .im-areas em { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.im-more { color: #4b2e83; font-weight: 700; }

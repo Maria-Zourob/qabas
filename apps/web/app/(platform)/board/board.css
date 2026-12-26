@@ -18,6 +18,17 @@
 .bd-sum.hot b { color: #c9741d; }
 .bd-sum.warn { background: #fdf0ee; border-color: #f3c9c3; }
 .bd-sum.warn b { color: #b42318; }
+button.bd-sum { font: inherit; text-align: start; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+button.bd-sum:hover { transform: translateY(-2px); }
+button.bd-sum[aria-pressed="true"] { box-shadow: 0 0 0 2px #4b2e83; }
+
+/* فلاتر سريعة */
+.bd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -6px; }
+.bd-chips > button { padding: 7px 14px; border-radius: 999px; border: 1px solid #e2d7c8; background: #fff; color: #4f4562; font: 500 13.5px "Tajawal", sans-serif; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.bd-chips > button[aria-pressed="true"] { background: #4b2e83; border-color: #4b2e83; color: #fff; }
+.bd-count { display: inline-flex; align-items: center; gap: 10px; margin-inline-start: auto; color: #6a5a8c; font-size: 13.5px; }
+.bd-count button { border: 0; background: none; color: #b42318; font: 700 13px "Tajawal", sans-serif; cursor: pointer; }
+.bd-tools-actions .pf-btn svg { width: 16px; height: 16px; }
 
 /* الأدوات */
 .bd-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }

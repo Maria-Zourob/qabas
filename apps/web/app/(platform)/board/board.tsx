@@ -18,6 +18,10 @@ export function Board({ me, data }: { me: Viewer; data: BoardData }) {
   const [trainer, setTrainer] = useState("");
   const [kind, setKind] = useState<TaskKind | "">("");
   const [q, setQ] = useState("");
+  const [group, setGroup] = useState("");
+  const [week, setWeek] = useState("");
+  const [period, setPeriod] = useState<"" | "7d" | "month">("");
+  const [quick, setQuick] = useState<"" | "review" | "late" | "mine">("");
   const [toast, setToast] = useState("");
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<{ col: TaskStatus; before: string | null } | null>(null);
@@ -35,12 +39,52 @@ export function Board({ me, data }: { me: Viewer; data: BoardData }) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  // الفلاتر تُحفظ في الرابط: تحديث الصفحة أو مشاركة الرابط يرجّع نفس العرض
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    setTrainer(p.get("trainer") ?? "");
+    setKind((p.get("kind") as TaskKind) ?? "");
+    setGroup(p.get("group") ?? "");
+    setWeek(p.get("week") ?? "");
+    setPeriod((p.get("period") as "7d" | "month") ?? "");
+    setQuick((p.get("quick") as "review" | "late" | "mine") ?? "");
+  }, []);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const set = (k: string, v: string) => (v ? p.set(k, v) : p.delete(k));
+    set("trainer", trainer);
+    set("kind", kind);
+    set("group", group);
+    set("week", week);
+    set("period", period);
+    set("quick", quick);
+    const qs = p.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [trainer, kind, group, week, period, quick]);
+
+  const now = Date.now();
+  const monthKey = new Date().toISOString().slice(0, 7);
+  const dayOf = (t: BoardTask) => t.session_date ?? t.due_date ?? t.created_at.slice(0, 10);
   const shown = tasks.filter(
     (t) =>
       (!trainer || t.assignee_id === trainer) &&
       (!kind || t.kind === kind) &&
+      (!group || t.group_id === group) &&
+      (!week || t.week_id === week) &&
+      (!period || (period === "month" ? dayOf(t).startsWith(monthKey) : now - +new Date(`${dayOf(t)}T12:00:00Z`) <= 7 * 86_400_000)) &&
+      (!quick || (quick === "review" ? t.status === "in_review" : quick === "late" ? isOverdue(t) : t.assignee_id === me.id)) &&
       (!q || t.title.includes(q) || (t.description ?? "").includes(q) || (t.covered ?? "").includes(q)),
   );
+  const active = [trainer, kind, group, week, period, quick, q].filter(Boolean).length;
+  const clear = () => {
+    setTrainer("");
+    setKind("");
+    setGroup("");
+    setWeek("");
+    setPeriod("");
+    setQuick("");
+    setQ("");
+  };
   const columns = TASK_STATUSES.map((s) => ({
     status: s,
     items: shown.filter((t) => t.status === s).sort((a, b) => a.position - b.position),
@@ -112,14 +156,14 @@ export function Board({ me, data }: { me: Viewer; data: BoardData }) {
     <div className="bd">
       {/* ملخص سريع */}
       <div className="bd-summary">
-        <div className={`bd-sum${waiting ? " hot" : ""}`}>
+        <button type="button" className={`bd-sum${waiting ? " hot" : ""}`} aria-pressed={quick === "review"} onClick={() => setQuick(quick === "review" ? "" : "review")}>
           <b>{waiting}</b>
           <span>{isAdmin ? "بانتظار مراجعتك" : "أُرسلت للمراجعة"}</span>
-        </div>
-        <div className={`bd-sum${overdue ? " warn" : ""}`}>
+        </button>
+        <button type="button" className={`bd-sum${overdue ? " warn" : ""}`} aria-pressed={quick === "late"} onClick={() => setQuick(quick === "late" ? "" : "late")}>
           <b>{overdue}</b>
           <span>متأخرة عن موعدها</span>
-        </div>
+        </button>
         <div className="bd-sum">
           <b>{reports.length}</b>
           <span>تقارير جلسات</span>
@@ -139,6 +183,11 @@ export function Board({ me, data }: { me: Viewer; data: BoardData }) {
           <button type="button" className="pf-btn" onClick={() => setEditing({ kind: isAdmin ? "prep" : "other" })}>
             + مهمة
           </button>
+          {isAdmin && (
+            <a className="pf-btn ghost" href="/board/report">
+              {Icon.chart} تقرير الشهر
+            </a>
+          )}
         </div>
         <div className="bd-filters">
           <input className="pf-input" placeholder="بحث…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="بحث في المهام" />
@@ -160,7 +209,58 @@ export function Board({ me, data }: { me: Viewer; data: BoardData }) {
               </option>
             ))}
           </select>
+          {data.groups.length > 1 && (
+            <select className="pf-select" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="المجموعة">
+              <option value="">كل المجموعات</option>
+              {data.groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <select className="pf-select" value={week} onChange={(e) => setWeek(e.target.value)} aria-label="الأسبوع">
+            <option value="">كل الأسابيع</option>
+            {[...data.weeks].sort((a, b) => a.number - b.number).map((w) => (
+              <option key={w.id} value={w.id}>
+                الأسبوع {w.number}
+              </option>
+            ))}
+          </select>
         </div>
+      </div>
+
+      {/* فلاتر سريعة */}
+      <div className="bd-chips" role="group" aria-label="فلاتر سريعة">
+        {(
+          [
+            ["period", "7d", "آخر 7 أيام"],
+            ["period", "month", "هذا الشهر"],
+            ["quick", "review", "بانتظار المراجعة"],
+            ["quick", "late", "متأخرة"],
+            ...(isAdmin ? [["quick", "mine", "مسندة لي"]] : []),
+          ] as const
+        ).map(([k, v, label]) => {
+          const on = (k === "period" ? period : quick) === v;
+          return (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={on}
+              onClick={() => (k === "period" ? setPeriod(on ? "" : (v as "7d" | "month")) : setQuick(on ? "" : (v as "review" | "late" | "mine")))}
+            >
+              {label}
+            </button>
+          );
+        })}
+        {active > 0 && (
+          <span className="bd-count">
+            {shown.length} من {tasks.length}
+            <button type="button" onClick={clear}>
+              مسح الفلاتر ×
+            </button>
+          </span>
+        )}
       </div>
 
       {/* الأعمدة */}
