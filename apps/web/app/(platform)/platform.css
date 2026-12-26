@@ -825,6 +825,7 @@ a.pf-stat:hover {
 
 
 /* ===== جرس الإشعارات ===== */
+.pf-side { z-index: 30; } /* حتى تطلع قائمة الإشعارات فوق بطاقات الصفحة */
 .pf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .nt { position: relative; flex: none; }
 .nt-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ede5da; background: #faf5ed; color: #4b2e83; cursor: pointer; transition: background-color 0.2s; }
