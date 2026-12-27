@@ -252,7 +252,7 @@ export function TaskEditor({
           <button type="button" className="pf-btn ghost" onClick={onClose}>
             إلغاء
           </button>
-          <button type="button" className="pf-btn primary" disabled={busy || title.trim().length < 2} onClick={save}>
+          <button type="button" className="pf-btn primary" disabled={busy} onClick={save}>
             {busy ? "جارٍ الحفظ…" : task ? "حفظ" : "إضافة"}
           </button>
         </div>

@@ -20,6 +20,7 @@ import {
 } from "@qabas/shared";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { DEMO, INTERNAL_EMAIL_DOMAIN } from "@/lib/platform/env";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -62,10 +63,10 @@ export async function loginAction(username: string, password: string, next?: str
   } catch (e) {
     // السبب الحقيقي يظهر في Vercel ← Logs (بدون كلمة السر)
     console.error("[login] failed:", u.includes("@") ? "email" : "username", e instanceof Error ? `${e.name}: ${e.message}` : e, (e as { code?: string })?.code ?? "");
-    await loginGuard("fail", u, ip);
+    after(() => loginGuard("fail", u, ip)); // التسجيل بعد الرد — ما نأخّر المستخدم
     return { ok: false, error: "اسم المستخدم أو كلمة السر غير صحيحة" };
   }
-  await loginGuard("ok", u, ip);
+  after(() => loginGuard("ok", u, ip));
   try {
     const me = await api.getMyProfile(db);
     const home = HOME[me?.role ?? "student"];

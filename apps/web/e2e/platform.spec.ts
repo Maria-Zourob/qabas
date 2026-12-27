@@ -198,3 +198,16 @@ test.describe("ملف الإنجاز", () => {
     expect(res?.status()).toBe(404);
   });
 });
+
+test("مهمة بعنوان قصير: رسالة واضحة بدل زر لا يستجيب", async ({ page }) => {
+  await page.goto("/board");
+  await page.getByRole("button", { name: "+ مهمة" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.locator("input").first().fill("y");
+  await dlg.getByRole("button", { name: "إضافة" }).click();
+  await expect(dlg.locator('[role="alert"]')).toContainText("اكتب عنوانًا");
+  await dlg.locator("input").first().fill("تجهيز أمثلة");
+  await dlg.getByRole("button", { name: "إضافة" }).click();
+  await expect(dlg).toBeHidden();
+  await expect(page.locator(".bd-card", { hasText: "تجهيز أمثلة" }).first()).toBeVisible();
+});
