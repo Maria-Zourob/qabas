@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { logoutAction } from "@/app/(platform)/actions";
 import { DEMO } from "@/lib/platform/env";
 import { Bell } from "./bell";
+import { NavPending } from "./nav-pending";
 
 type Role = "admin" | "mentor" | "student";
 
@@ -93,6 +94,7 @@ export function PlatformShell({
               {n.icon}
               {n.label}
               {counts?.[n.key] ? <span className="count">{counts[n.key]}</span> : null}
+              <NavPending />
             </Link>
           ))}
         </nav>

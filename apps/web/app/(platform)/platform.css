@@ -851,3 +851,12 @@ a.pf-stat:hover {
   .nt-btn { width: 36px; height: 36px; }
   .nt-panel { position: fixed; top: 62px; right: 10px; left: 10px; width: auto; }
 }
+
+/* ===== إحساس السرعة ===== */
+.pf-nav a { position: relative; }
+.pf-nav-pending { position: absolute; inset-inline-end: 12px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid currentColor; border-inline-end-color: transparent; opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; pointer-events: none; }
+.pf-nav-pending.on { opacity: 0.85; transform: scale(1); animation: pfSpin 0.7s linear infinite; }
+@keyframes pfSpin { to { transform: rotate(360deg); } }
+.pf-btn:disabled { opacity: 0.6; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .pf-nav-pending.on { animation: none; } }
+@media (max-width: 860px) { .pf-nav-pending { display: none; } }

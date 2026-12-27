@@ -3,6 +3,7 @@
 // الوضع الحقيقي (LIVE): Supabase عبر @qabas/api بجلسة المستخدم، وRLS تحدّد ما يراه كل دور.
 // للتبديل انظري lib/platform/env.ts — لا تتغيّر أي صفحة.
 import * as api from "@qabas/api";
+import { cache } from "react";
 import type { Application, Certificate, CertificateCheck, Group, Message, Portfolio, Profile, Role, Submission, Task, TaskComment, Week } from "@qabas/shared";
 import { createAdminClient, signPaths } from "@/lib/supabase/admin";
 import { firstName, type InsightInput } from "./insights";
@@ -40,11 +41,12 @@ async function withAvatars<T extends Profile>(rows: T[]): Promise<(T & { avatar_
 /* ------------------------------ الجلسة ------------------------------ */
 
 /** المستخدم الداخل الآن. في الوضع التجريبي: المستخدم التجريبي للدور المطلوب */
-export async function getCurrentUser(demoRole: Role): Promise<Person | null> {
+// cache: طلب واحد للصفحة مهما استُدعيت (الصفحة + الشريط الجانبي + الدوال)
+export const getCurrentUser = cache(async (demoRole: Role): Promise<Person | null> => {
   if (DEMO) return mockProfiles.find((p) => p.username === demoUsers[demoRole]) ?? null;
   const me = await api.getMyProfile(await db());
   return me ? (await withAvatars([me]))[0] : null;
-}
+});
 
 /** هل يجب على الطالب تغيير كلمة السر المؤقتة؟ */
 export async function mustChangePassword() {
