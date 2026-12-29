@@ -67,3 +67,7 @@ export async function getDashboardStats(db: Db) {
   ]);
   return { newApplications, students, pendingReviews, unreadMessages };
 }
+
+export async function updateGroup(db: Db, id: string, patch: { name?: string; mentor_id?: string | null }) {
+  return unwrap(await db.from("groups").update(patch).eq("id", id).select().single()) as Group;
+}

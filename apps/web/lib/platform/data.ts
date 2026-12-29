@@ -478,3 +478,11 @@ export async function getMyLikes(studentId: string): Promise<number> {
     return 0; // قبل تشغيل migration 0007
   }
 }
+
+/** عدد الألعاب المراجَعة لكل طالب — استعلام واحد بدل استعلام لكل طالب */
+export async function reviewedCountByStudent(): Promise<Record<string, number>> {
+  const rows = DEMO
+    ? mockSubmissions.filter((s) => s.status === "reviewed").map((s) => s.student_id)
+    : (((await (await db()).from("submissions").select("student_id").eq("status", "reviewed")).data ?? []) as { student_id: string }[]).map((r) => r.student_id);
+  return rows.reduce<Record<string, number>>((m, id) => ((m[id] = (m[id] ?? 0) + 1), m), {});
+}

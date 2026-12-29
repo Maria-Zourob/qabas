@@ -22,6 +22,10 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
   const [q, setQ] = useState("");
   const [approving, setApproving] = useState<Application | null>(null);
   const [created, setCreated] = useState<{ app: Application; username: string; password: string } | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkGroup, setBulkGroup] = useState(groups[0]?.id ?? "");
+  const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null);
+  const [bulkResults, setBulkResults] = useState<BulkRow[] | null>(null);
 
   const shown = useMemo(
     () =>
@@ -48,14 +52,50 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
 
   function exportCsv() {
     const head = ["الطالب", "الصف", "المنطقة", "ولي الأمر", "الجوال", "جوال في البيت", "الحالة", "التاريخ"];
+    // القيم بين علامتي تنصيص عند الحاجة: اسم أو ملاحظة فيها فاصلة ما تخرب الأعمدة
+    const esc = (v: unknown) => {
+      const t = String(v ?? "");
+      return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    };
     const lines = shown.map((r) =>
-      [r.student_name, r.grade, r.area, r.guardian_name, r.guardian_phone, r.has_phone_at_home ? "نعم" : "لا", STATUS_LABEL[r.status], r.created_at.slice(0, 10)].join(","),
+      [r.student_name, r.grade, r.area, r.guardian_name, r.guardian_phone, r.has_phone_at_home ? "نعم" : "لا", STATUS_LABEL[r.status], r.created_at.slice(0, 10), r.notes ?? ""].map(esc).join(","),
     );
-    const blob = new Blob(["\uFEFF" + [head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + [[...head, "ملاحظات"].join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "qabas-applications.csv";
     a.click();
+  }
+  const pickable = (r: Application) => r.status !== "accepted" && r.status !== "rejected";
+  const shownPickable = shown.filter(pickable);
+  const allPicked = shownPickable.length > 0 && shownPickable.every((r) => picked.has(r.id));
+  const toggle = (id: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  /** قبول عدة طلاب مرة وحدة: حساب لكل واحد، بالترتيب، واسم مستخدم مقترح (يعيد المحاولة إذا الاسم مأخوذ) */
+  async function acceptPicked() {
+    const list = rows.filter((r) => picked.has(r.id) && pickable(r));
+    if (!list.length) return;
+    if (!window.confirm(`إنشاء ${list.length} حسابات${bulkGroup ? ` في ${groups.find((g) => g.id === bulkGroup)?.name}` : ""}؟`)) return;
+    const results: BulkRow[] = [];
+    setBulk({ done: 0, total: list.length });
+    for (const app of list) {
+      let r = await approveApplicationAction({ applicationId: app.id, username: suggestUsername(app.student_name), groupId: bulkGroup || undefined });
+      if (!r.ok && r.error.includes("مستخدم")) {
+        r = await approveApplicationAction({ applicationId: app.id, username: suggestUsername(app.student_name), groupId: bulkGroup || undefined });
+      }
+      results.push(r.ok ? { app, username: r.username, password: r.password } : { app, error: r.error });
+      if (r.ok) update(app.id, { status: "accepted" });
+      setBulk({ done: results.length, total: list.length });
+    }
+    setBulk(null);
+    setPicked(new Set());
+    setBulkResults(results);
   }
 
   return (
@@ -88,10 +128,38 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
             {error}
           </p>
         )}
+        {picked.size > 0 && (
+          <div className="ap-bulk" role="region" aria-label="قبول جماعي">
+            <b>{picked.size} محدد</b>
+            <select className="pf-select" value={bulkGroup} onChange={(e) => setBulkGroup(e.target.value)} aria-label="مجموعة الطلاب المقبولين">
+              <option value="">بدون مجموعة الآن</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+            <button className="pf-btn primary" type="button" onClick={acceptPicked} disabled={!!bulk}>
+              {bulk ? `جارٍ الإنشاء ${bulk.done}/${bulk.total}…` : `قبول المحددين (${picked.size})`}
+            </button>
+            <button className="pf-btn ghost" type="button" onClick={() => setPicked(new Set())} disabled={!!bulk}>
+              إلغاء التحديد
+            </button>
+          </div>
+        )}
         <div className="pf-table-wrap">
           <table className="pf-table">
             <thead>
               <tr>
+                <th style={{ width: 36 }}>
+                  <input
+                    type="checkbox"
+                    aria-label="تحديد كل الطلبات الظاهرة"
+                    checked={allPicked}
+                    disabled={!shownPickable.length}
+                    onChange={() => setPicked(allPicked ? new Set() : new Set(shownPickable.map((r) => r.id)))}
+                  />
+                </th>
                 <th>الطالب</th>
                 <th>الصف</th>
                 <th>المنطقة</th>
@@ -105,6 +173,9 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id}>
+                  <td>
+                    {pickable(r) && <input type="checkbox" aria-label={`تحديد ${r.student_name}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} />}
+                  </td>
                   <td>
                     <b>{r.student_name}</b>
                     {r.notes && <div className="pf-muted" style={{ maxWidth: 220 }}>{r.notes}</div>}
@@ -166,6 +237,7 @@ export function ApplicationsTable({ initial, groups }: { initial: Application[];
         />
       )}
       {created && <CreatedModal {...created} onClose={() => setCreated(null)} />}
+      {bulkResults && <BulkModal rows={bulkResults} onClose={() => setBulkResults(null)} />}
     </>
   );
 }
@@ -269,6 +341,81 @@ function CreatedModal({ app, username, password, onClose }: { app: Application; 
             إرسال على واتساب
           </a>
           <button className="pf-btn ghost" type="button" onClick={onClose}>
+            تم
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type BulkRow = { app: Application; username?: string; password?: string; error?: string };
+
+const welcome = (app: Application, username: string, password: string) =>
+  `مرحبًا ${app.guardian_name}، تم قبول ${app.student_name} في البرنامج الأول من قبس 🎉\nرابط المنصة: ${typeof window !== "undefined" ? window.location.origin : ""}/login\nاسم المستخدم: ${username}\nكلمة السر: ${password}\nبعد أول دخول رح يُطلب منه اختيار كلمة سر جديدة.`;
+
+/** نتيجة القبول الجماعي: كلمات السر تظهر مرة واحدة — زر واتساب لكل ولي أمر */
+function BulkModal({ rows, onClose }: { rows: BulkRow[]; onClose: () => void }) {
+  const [sent, setSent] = useState<Set<string>>(new Set());
+  const [copied, setCopied] = useState(false);
+  const ok = rows.filter((r) => r.password);
+  const failed = rows.filter((r) => r.error);
+  const all = ok.map((r) => `${r.app.student_name} — ${r.username} / ${r.password}`).join("\n");
+  return (
+    <div className="pf-modal-bg">
+      <div className="pf-modal ap-bulk-modal" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
+        <h3 id="bulk-title">انعمل {ok.length} {ok.length === 1 ? "حساب" : ok.length === 2 ? "حسابين" : "حسابات"} 🎉</h3>
+        <p className="pf-muted" style={{ margin: 0 }}>كلمات السر تظهر الآن فقط. ابعتي لكل ولي أمر رسالته قبل ما تسكّري.</p>
+        <ul className="ap-bulk-list">
+          {ok.map((r) => (
+            <li key={r.app.id} className={sent.has(r.app.id) ? "sent" : ""}>
+              <span>
+                <b>{r.app.student_name}</b>
+                <small dir="ltr">
+                  {r.username} · {r.password}
+                </small>
+              </span>
+              <a
+                className="pf-btn sm flame"
+                href={waLink(r.app.guardian_phone, welcome(r.app, r.username!, r.password!))}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setSent((s) => new Set(s).add(r.app.id))}
+              >
+                {sent.has(r.app.id) ? "✓ أُرسلت" : "واتساب"}
+              </a>
+            </li>
+          ))}
+          {failed.map((r) => (
+            <li key={r.app.id} className="fail">
+              <span>
+                <b>{r.app.student_name}</b>
+                <small>{r.error}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <button
+            className="pf-btn"
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(all);
+                setCopied(true);
+              } catch {}
+            }}
+          >
+            {copied ? "✓ نُسخت" : "نسخ القائمة"}
+          </button>
+          <button
+            className="pf-btn ghost"
+            type="button"
+            onClick={() => {
+              if (sent.size < ok.length && !window.confirm("في أولياء أمور ما انبعتلهم. كلمات السر ما بترجع تظهر — متأكدة؟")) return;
+              onClose();
+            }}
+          >
             تم
           </button>
         </div>

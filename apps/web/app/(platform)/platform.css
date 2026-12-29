@@ -860,3 +860,28 @@ a.pf-stat:hover {
 .pf-btn:disabled { opacity: 0.6; cursor: progress; }
 @media (prefers-reduced-motion: reduce) { .pf-nav-pending.on { animation: none; } }
 @media (max-width: 860px) { .pf-nav-pending { display: none; } }
+
+/* ===== أدوات الطلاب والمجموعات ===== */
+.sa-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sa-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.sa-msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: #e2f4f1; color: #1e7f75; font-weight: 700; }
+.sa-msg.err { background: #fbeceb; color: #b42318; }
+.sa-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+.sa-head .pf-btn { margin-inline-start: auto; }
+.sa-key { padding-inline: 10px; }
+.sa-move { min-width: 130px; max-width: 190px; padding-block: 6px; font-size: 14px; }
+.sa-field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; color: #4f4562; }
+.sa-cred { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: #faf5ed; border: 1px dashed #e2d7c8; font-size: 15px; }
+.sa-cred b { font-size: 17px; letter-spacing: 0.5px; color: #4b2e83; }
+@media (max-width: 640px) { .sa-acts, .sa-acts .pf-btn { width: 100%; } .sa-bar .pf-input { max-width: none !important; } }
+.ap-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: #ece6f6; position: sticky; top: 8px; z-index: 5; }
+.ap-bulk b { color: #4b2e83; }
+.ap-bulk-modal { width: min(560px, 100%); max-height: 90vh; }
+.ap-bulk-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.ap-bulk-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #faf5ed; }
+.ap-bulk-list li span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ap-bulk-list small { color: #6a5a8c; font-size: 13px; }
+.ap-bulk-list li.sent { opacity: 0.6; }
+.ap-bulk-list li.fail { background: #fbeceb; }
+.ap-bulk-list li.fail small { color: #b42318; }
+.pf-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: #4b2e83; cursor: pointer; }

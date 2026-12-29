@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Avatar, PageHead, PlatformShell } from "@/components/platform/shell";
-import { PublicToggle } from "./public-toggle";
-import { getDashboardStats, listGroups, listMentors, listStudents, listSubmissionsFor, listWeeks, getCurrentUser } from "@/lib/platform/data";
+import { PageHead, PlatformShell } from "@/components/platform/shell";
+import { getCurrentUser, getDashboardStats, listApplications, listGroups, listMentors, listStudents, listWeeks, reviewedCountByStudent } from "@/lib/platform/data";
+import { StudentsAdmin } from "./students-admin";
 
 export const metadata: Metadata = { title: "الطلاب والمجموعات" };
 
 export default async function StudentsPage() {
   const me = await getCurrentUser("admin");
-  const [students, groups, mentors, weeks, stats] = await Promise.all([
+  const [students, groups, mentors, weeks, stats, reviewed, apps] = await Promise.all([
     listStudents(),
     listGroups(),
     listMentors(),
     listWeeks(),
     getDashboardStats(),
+    reviewedCountByStudent(),
+    listApplications(),
   ]);
-  const progress = await Promise.all(students.map((s) => listSubmissionsFor(s.id)));
   const published = weeks.filter((w) => w.published).length;
+  // ولي الأمر من طلب التسجيل (للتصدير ورسالة كلمة السر فقط — الإدارة وحدها ترى هذه الصفحة)
+  const guardians = Object.fromEntries(
+    apps.filter((a) => a.student_id).map((a) => [a.student_id!, { name: a.guardian_name, phone: a.guardian_phone }]),
+  );
 
   return (
     <PlatformShell
@@ -26,79 +30,14 @@ export default async function StudentsPage() {
       counts={{ applications: stats.newApplications, messages: stats.unreadMessages }}
     >
       <PageHead title="الطلاب والمجموعات" text={`${count(students.length, "طالب", "طالبان", "طلاب")} في ${count(groups.length, "مجموعة", "مجموعتان", "مجموعات")} · ${count(published, "أسبوع منشور", "أسبوعان منشوران", "أسابيع منشورة")}`} />
-      {[
-        ...groups,
-        // الطلاب غير المربوطين بمجموعة (مثلًا: قُبلوا بدون اختيار مجموعة)
-        ...(students.some((s) => !groups.some((g) => g.id === s.group_id))
-          ? [{ id: "__none", name: "بدون مجموعة", mentor_id: null, created_at: "" }]
-          : []),
-      ].map((g) => {
-        const mentor = mentors.find((m) => m.id === g.mentor_id);
-        const members =
-          g.id === "__none" ? students.filter((s) => !groups.some((x) => x.id === s.group_id)) : students.filter((s) => s.group_id === g.id);
-        return (
-          <section key={g.id} className="pf-card">
-            <h2>
-              {g.name}
-              <span className="pf-muted" style={{ fontFamily: "Tajawal", fontWeight: 500 }}>
-                المدرب: {mentor?.full_name ?? "—"}
-              </span>
-            </h2>
-            <div className="pf-table-wrap">
-              <table className="pf-table">
-                <thead>
-                  <tr>
-                    <th>الطالب</th>
-                    <th>اسم المستخدم</th>
-                    <th>الصف</th>
-                    <th>التقدّم</th>
-                    <th>ملف الإنجاز</th>
-                    <th>نشر للعامة</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((s) => {
-                    const subs = progress[students.indexOf(s)];
-                    const done = subs.filter((x) => x.status === "reviewed").length;
-                    return (
-                      <tr key={s.id}>
-                        <td>
-                          <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <Avatar name={s.full_name} src={s.avatar_url} size={32} />
-                            <b>{s.full_name}</b>
-                          </span>
-                        </td>
-                        <td dir="ltr" style={{ textAlign: "right" }} className="pf-muted">
-                          {s.username}
-                        </td>
-                        <td>{s.grade}</td>
-                        <td style={{ minWidth: 160 }}>
-                          <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <span style={{ flex: 1, height: 6, borderRadius: 6, background: "#F1EADF", overflow: "hidden" }}>
-                              <span style={{ display: "block", height: "100%", width: `${(done / published) * 100}%`, background: "#F9B562" }} />
-                            </span>
-                            <span className="pf-muted">
-                              {done}/{published}
-                            </span>
-                          </span>
-                        </td>
-                        <td>
-                          <Link className="pf-btn sm" href={`/portfolio/${s.username}`}>
-                            عرض
-                          </Link>
-                        </td>
-                        <td>
-                          <PublicToggle studentId={s.id} name={s.full_name} initial={s.public_portfolio} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        );
-      })}
+      <StudentsAdmin
+        students={students.map((s) => ({ id: s.id, full_name: s.full_name, username: s.username, grade: s.grade, area: s.area, group_id: s.group_id, avatar_url: s.avatar_url ?? null, public_portfolio: s.public_portfolio }))}
+        groups={groups}
+        mentors={mentors.map((m) => ({ id: m.id, full_name: m.full_name }))}
+        reviewed={reviewed}
+        published={published}
+        guardians={guardians}
+      />
     </PlatformShell>
   );
 }
