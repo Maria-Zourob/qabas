@@ -12,13 +12,13 @@ export const metadata: Metadata = { title: "لوحة المدرب" };
 export default async function MentorPage() {
   const me = (await getCurrentUser("mentor"))!; // الـ middleware يضمن وجود الجلسة في الوضع الحقيقي
   const MENTOR_ID = me.id;
-  const [students, subs, weeks, groups] = await Promise.all([
+  const [students, subs, weeks, groups, insight] = await Promise.all([
     listStudentsForMentor(MENTOR_ID),
     listSubmissionsForMentor(MENTOR_ID),
     listWeeks(),
     listGroups(),
+    getInsightInput(me),
   ]);
-  const insight = await getInsightInput(me);
   const risks = studentsAtRisk(insight);
   const cards = students.flatMap((st) => {
     const c = parentCard(insight, st.id);

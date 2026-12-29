@@ -41,7 +41,9 @@ const fail = (e: unknown): { ok: false; error: string } => ({
 async function requireRole(roles: ("admin" | "mentor" | "student")[]) {
   const db = await createClient();
   const me = await api.getMyProfile(db);
-  if (!me || !roles.includes(me.role)) throw new Error("ليست لديك صلاحية لهذه العملية");
+  // بدون جلسة = انتهت (مثلًا بعد أيام بدون دخول): رسالة توضح شو يعمل، مش «ما إلك صلاحية»
+  if (!me) throw new Error("انتهت جلستك. حدّث الصفحة وادخل من جديد.");
+  if (!roles.includes(me.role)) throw new Error("ليست لديك صلاحية لهذه العملية");
   return { db, me };
 }
 
