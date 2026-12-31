@@ -12,6 +12,7 @@ import {
   taskSchema,
   weekSchema,
   type ApplicationStatus,
+  type Group,
   type Task,
   type TaskComment,
   type TaskInput,
@@ -40,7 +41,9 @@ const fail = (e: unknown): { ok: false; error: string } => ({
 async function requireRole(roles: ("admin" | "mentor" | "student")[]) {
   const db = await createClient();
   const me = await api.getMyProfile(db);
-  if (!me || !roles.includes(me.role)) throw new Error("ليست لديك صلاحية لهذه العملية");
+  // بدون جلسة = انتهت (مثلًا بعد أيام بدون دخول): رسالة توضح شو يعمل، مش «ما إلك صلاحية»
+  if (!me) throw new Error("انتهت جلستك. حدّث الصفحة وادخل من جديد.");
+  if (!roles.includes(me.role)) throw new Error("ليست لديك صلاحية لهذه العملية");
   return { db, me };
 }
 
@@ -562,6 +565,66 @@ export async function markNotificationsReadAction(ids?: string[]): Promise<Resul
     const { error } = await q;
     if (error) throw new Error(error.message);
     return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ------------------------------ أدوات الإدارة ------------------------------ */
+
+/** إنشاء مجموعة أو تعديل اسمها ومدربها */
+export async function saveGroupAction(input: { id?: string; name: string; mentorId: string | null }): Promise<Result<{ group: Group }>> {
+  const name = input.name.trim();
+  if (name.length < 2 || name.length > 60) return { ok: false, error: "اسم المجموعة بين 2 و60 حرفًا" };
+  if (DEMO) return { ok: true, group: { id: input.id ?? `g-new-${Date.now()}`, name, mentor_id: input.mentorId, created_at: new Date().toISOString() } };
+  try {
+    const { db } = await requireRole(["admin"]);
+    if (input.mentorId) {
+      const { data: m } = await db.from("profiles").select("role").eq("id", input.mentorId).single();
+      if (m?.role !== "mentor") return { ok: false, error: "اختاري مدربًا من القائمة" };
+    }
+    const group = input.id
+      ? await api.updateGroup(db, input.id, { name, mentor_id: input.mentorId })
+      : await api.createGroup(db, name, input.mentorId ?? undefined);
+    revalidatePath("/admin", "layout");
+    return { ok: true, group };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** نقل طالب لمجموعة أخرى (أو بدون مجموعة) */
+export async function setStudentGroupAction(studentId: string, groupId: string | null): Promise<Result> {
+  if (DEMO) return { ok: true };
+  try {
+    const { db } = await requireRole(["admin"]);
+    const { data: st } = await db.from("profiles").select("role").eq("id", studentId).single();
+    if (st?.role !== "student") return { ok: false, error: "الطالب غير موجود" };
+    await api.adminUpdateProfile(db, studentId, { group_id: groupId });
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** كلمة سر مؤقتة جديدة لطالب نسيها. ترجع مرة واحدة، ولازم يغيّرها أول ما يدخل. */
+export async function resetStudentPasswordAction(studentId: string): Promise<Result<{ password: string; username: string }>> {
+  const password = tempPassword();
+  if (DEMO) return { ok: true, password, username: "demo" };
+  try {
+    const { db } = await requireRole(["admin"]);
+    const { data: st } = await db.from("profiles").select("role, username").eq("id", studentId).single();
+    // للطلاب فقط: حسابات الفريق تُدار من Supabase
+    if (st?.role !== "student") return { ok: false, error: "إعادة كلمة السر هنا للطلاب فقط" };
+    const admin = createAdminClient();
+    const { data: u } = await admin.auth.admin.getUserById(studentId);
+    const { error } = await admin.auth.admin.updateUserById(studentId, {
+      password,
+      user_metadata: { ...(u.user?.user_metadata ?? {}), must_change_password: true },
+    });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, password, username: st.username ?? "" };
   } catch (e) {
     return fail(e);
   }

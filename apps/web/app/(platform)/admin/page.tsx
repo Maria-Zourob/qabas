@@ -11,13 +11,14 @@ const KIND: Record<string, string> = { contact: "تواصل", join: "انضما�
 
 export default async function AdminHome() {
   const me = await getCurrentUser("admin");
-  const [stats, apps, msgs, pending] = await Promise.all([
+  const [stats, apps, msgs, pending, insight] = await Promise.all([
     getDashboardStats(),
     listApplications(),
     listMessages(),
     listPendingReviews(),
+    me ? getInsightInput(me) : null,
   ]);
-  const risks = me ? studentsAtRisk(await getInsightInput(me)) : [];
+  const risks = insight ? studentsAtRisk(insight) : [];
   const cards = [
     { label: "طلبات جديدة", value: stats.newApplications, href: "/admin/applications", hot: true },
     { label: "الطلاب", value: stats.students, href: "/admin/students" },
